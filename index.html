@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ເຄື່ອງມືສ້າງຂໍ້ຄວາມຄຳສັ່ງ V1 — ບຸນບາຣະມີ AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Lao:wght@500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#16263F; --navy-soft:#24385C;
+  --crimson:#B01E2E; --crimson-deep:#8C1624;
+  --gold:#B08D3E;
+  --paper:#FCFCFA; --mist:#EEF1F5;
+  --ink:#1D2733; --ink-soft:#5A6675; --line:#D7DCE4;
+  --ok:#1E7A46;
+  --radius:14px; --shadow:0 10px 30px rgba(22,38,63,.10);
+  font-size:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Noto Sans Lao','Phetsarath OT','Saysettha OT',sans-serif;
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(176,141,62,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(36,56,92,.08), transparent 60%),
+    var(--mist);
+  color:var(--ink); line-height:1.85; min-height:100vh;
+}
+h1,h2,h3{font-family:'Noto Serif Lao','Phetsarath OT',serif;line-height:1.5}
+
+/* ══ GATE ══ */
+#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,var(--navy) 0%,var(--navy-soft) 100%);padding:1.2rem}
+.gate-card{background:var(--paper);border-radius:18px;max-width:420px;width:100%;padding:2.2rem 1.8rem;
+  text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:6px solid var(--crimson)}
+.gate-card .emblem{font-size:2rem;line-height:1}
+.gate-card h1{font-size:1.2rem;color:var(--navy);margin:.6rem 0 .2rem}
+.gate-card p{font-size:.85rem;color:var(--ink-soft);margin-bottom:1.1rem}
+.pw-wrap{position:relative}
+.pw-wrap input{width:100%;padding:.7rem 2.8rem .7rem 1rem;border:1.5px solid var(--line);border-radius:10px;
+  font-family:inherit;font-size:1rem;text-align:center;letter-spacing:.18em}
+.pw-wrap input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.pw-eye{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);border:none;background:none;
+  cursor:pointer;font-size:1.15rem;padding:.3rem;color:var(--ink-soft)}
+.pw-eye:hover{color:var(--navy)}
+.gate-card .go{margin-top:.8rem;width:100%;padding:.7rem;border:none;border-radius:10px;cursor:pointer;
+  background:var(--crimson);color:#fff;font-family:inherit;font-size:1rem;font-weight:600}
+.gate-card .go:hover{background:var(--crimson-deep)}
+.gate-err{color:var(--crimson);font-size:.8rem;margin-top:.5rem;min-height:1.2em}
+.js-warn{margin-top:1rem;background:#FBF3EE;border:1.5px dashed var(--crimson);border-radius:10px;
+  padding:.8rem .9rem;font-size:.78rem;text-align:left;line-height:1.8;color:#7A2A1A}
+
+/* ══ HEADER ══ */
+header{background:linear-gradient(150deg,var(--navy) 0%,var(--navy-soft) 100%);color:#fff;
+  padding:2.4rem 1.2rem 5.4rem;position:relative;overflow:hidden}
+header::after{content:"❁";position:absolute;right:-30px;top:-40px;font-size:14rem;opacity:.06;color:var(--gold)}
+.head-in{max-width:940px;margin:0 auto;position:relative}
+.eyebrow{display:inline-block;font-size:.72rem;letter-spacing:.12em;font-weight:600;
+  background:rgba(176,141,62,.18);color:#E4CE96;border:1px solid rgba(176,141,62,.45);
+  padding:.2rem .8rem;border-radius:999px;margin-bottom:.9rem}
+header h1{font-size:clamp(1.4rem,4.2vw,2.05rem);font-weight:700}
+header h1 em{font-style:normal;color:#E4CE96}
+header .tagline{font-family:'Noto Serif Lao',serif;font-size:.98rem;color:#E4CE96;margin-top:.2rem}
+header .sub{margin-top:.6rem;max-width:680px;font-size:.93rem;color:#C7D0DE}
+.motto{margin-top:1rem;font-family:'Noto Serif Lao',serif;font-size:.9rem;color:#9FB0C8}
+.motto::before{content:"“"}.motto::after{content:"”"}
+
+/* ══ LAYOUT ══ */
+main{max-width:940px;margin:-3.6rem auto 4rem;padding:0 1.2rem;position:relative}
+.card{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);
+  border:1px solid rgba(215,220,228,.7);padding:1.6rem 1.5rem;margin-bottom:1.3rem}
+.step-head{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:1.1rem}
+.step-num{flex:none;width:2.3rem;height:2.3rem;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--navy);color:#E4CE96;font-family:'Noto Serif Lao',serif;font-weight:700;font-size:1.05rem}
+.step-head h2{font-size:1.1rem;color:var(--navy)}
+.step-head .hint{font-size:.82rem;color:var(--ink-soft);font-weight:400;margin-top:.15rem}
+
+label.f{display:block;font-weight:600;font-size:.9rem;margin:.9rem 0 .3rem;color:var(--navy)}
+label.f small{font-weight:400;color:var(--ink-soft)}
+.req{color:var(--crimson)}
+input[type=text],input[type=number],textarea,select{width:100%;padding:.65rem .85rem;border:1.5px solid var(--line);
+  border-radius:10px;font-family:inherit;font-size:.95rem;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical;line-height:1.8}
+textarea.short{min-height:70px}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(176,141,62,.55);border-color:var(--gold)}
+.hint-line{font-size:.78rem;color:var(--ink-soft);margin-top:.25rem}
+
+/* saved-field (input + save-to-memory button) */
+.sf{display:flex;gap:.4rem;align-items:stretch}
+.sf input{flex:1}
+.sf .sf-save{flex:none;border:1.5px dashed var(--gold);background:#FBF7EE;color:#7A5F22;border-radius:10px;
+  padding:0 .7rem;font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.sf .sf-save:hover{background:#F5EDDC}
+
+/* ══ MODE SELECTOR ══ */
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.7rem}
+.mode-card{position:relative}
+.mode-card input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:2}
+.mode-card .mc{border:1.5px solid var(--line);border-radius:12px;padding:.9rem .8rem;background:#fff;
+  height:100%;transition:.15s;cursor:pointer}
+.mode-card .mc .ic{font-size:1.4rem;line-height:1}
+.mode-card .mc b{display:block;font-size:.85rem;color:var(--navy);margin:.35rem 0 .15rem;line-height:1.5}
+.mode-card .mc span{font-size:.71rem;color:var(--ink-soft);line-height:1.6;display:block}
+.mode-card input:checked + .mc{border-color:var(--crimson);background:#FDF6F4;
+  box-shadow:0 0 0 2px rgba(176,30,46,.18)}
+.mode-card input:focus-visible + .mc{outline:2px solid var(--gold);outline-offset:2px}
+.mc .tag{display:inline-block;font-size:.6rem;font-weight:700;background:var(--gold);color:#fff;
+  border-radius:5px;padding:0 .4rem;margin-left:.3rem;vertical-align:middle}
+
+/* type badge */
+.type-badge{display:none;margin-top:.9rem;border-radius:10px;padding:.8rem 1rem;font-size:.86rem;border:1.5px dashed}
+.type-badge.show{display:block}
+.type-badge.a{background:#F0F7F2;border-color:#9CC7AB;color:var(--ok)}
+.type-badge.b{background:#FBF3EE;border-color:#D9A48E;color:#9A4B22}
+.type-badge b{font-family:'Noto Serif Lao',serif}
+
+/* pills */
+.opt-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.opt span{display:inline-block;padding:.42rem .95rem;border:1.5px solid var(--line);border-radius:999px;
+  font-size:.86rem;cursor:pointer;background:#fff;color:var(--ink-soft);transition:.15s}
+.opt input:checked + span{background:var(--navy);border-color:var(--navy);color:#fff}
+.opt input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.hide{display:none!important}
+
+/* ══ ຄັງບ່ອນອີງ ແລະ ຄັງສ່ວນຕົວ ══ */
+.lib{margin-top:.8rem;border:1.5px dashed var(--gold);border-radius:10px;background:#FBF7EE;padding:.8rem .9rem}
+.lib-head{font-weight:700;font-size:.85rem;color:#7A5F22}
+.lib-head small{font-weight:400;color:var(--ink-soft);display:block;font-size:.74rem}
+.lib-row{display:flex;align-items:flex-start;gap:.5rem;background:#fff;border:1px solid var(--line);
+  border-radius:8px;padding:.4rem .6rem;margin-top:.45rem;font-size:.82rem}
+.lib-row .txt{flex:1;line-height:1.6;word-break:break-word}
+.lib-row button{flex:none;border:1px solid var(--line);background:#fff;border-radius:6px;
+  padding:.15rem .55rem;font-size:.72rem;cursor:pointer;font-family:inherit;color:var(--ink-soft)}
+.lib-row button:hover{border-color:var(--gold);color:var(--navy)}
+.lib-row button.del:hover,.chip button:hover{border-color:var(--crimson);color:var(--crimson)}
+.lib-add{display:flex;gap:.5rem;margin-top:.6rem}
+.lib-add input{flex:1;font-size:.84rem;padding:.45rem .7rem}
+.lib-add button{flex:none;border:none;background:var(--gold);color:#fff;border-radius:8px;
+  padding:.45rem .9rem;font-family:inherit;font-weight:600;font-size:.8rem;cursor:pointer}
+.lib-add button:hover{background:#96762F}
+.lib-empty{font-size:.78rem;color:var(--ink-soft);margin-top:.4rem;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.chip{display:inline-flex;align-items:center;gap:.35rem;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:.2rem .35rem .2rem .8rem;font-size:.8rem}
+.chip button{border:1px solid var(--line);background:#fff;border-radius:50%;width:1.25rem;height:1.25rem;
+  font-size:.65rem;cursor:pointer;color:var(--ink-soft);line-height:1}
+.mg-sec{margin-top:1rem}
+.mg-sec .mg-t{font-weight:700;font-size:.86rem;color:var(--navy)}
+.mg-add{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap}
+.mg-add input{flex:2;min-width:160px;font-size:.84rem;padding:.45rem .7rem}
+.mg-add select{flex:1;min-width:130px;font-size:.84rem;padding:.45rem .7rem}
+.mg-add button{flex:none;border:none;background:var(--gold);color:#fff;border-radius:8px;
+  padding:.45rem .9rem;font-family:inherit;font-weight:600;font-size:.8rem;cursor:pointer}
+
+/* ══ DOC LIST ══ */
+.doc-item{border:1.5px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin-top:1rem;background:#fff;position:relative}
+.doc-item .doc-title{font-family:'Noto Serif Lao',serif;font-weight:700;color:var(--crimson);font-size:.95rem}
+.doc-item .rm{position:absolute;top:.7rem;right:.8rem;border:1px solid var(--line);background:#fff;
+  border-radius:8px;font-size:.72rem;padding:.15rem .6rem;cursor:pointer;color:var(--ink-soft);font-family:inherit}
+.doc-item .rm:hover{border-color:var(--crimson);color:var(--crimson)}
+#docList:not(.full) .d-ext{display:none}
+.add-doc{margin-top:1rem;border:1.5px dashed var(--gold);background:#FBF7EE;color:#7A5F22;border-radius:10px;
+  padding:.6rem 1.3rem;font-family:inherit;font-weight:600;font-size:.9rem;cursor:pointer;width:100%}
+.add-doc:hover{background:#F5EDDC}
+.doc-badge{display:inline-block;font-size:.7rem;font-weight:700;border-radius:6px;padding:.05rem .5rem;margin-left:.4rem;vertical-align:middle}
+.doc-badge.a{background:#E4F2E9;color:var(--ok)}
+.doc-badge.b{background:#F8E8E0;color:#9A4B22}
+
+/* ══ ໂໝດສຳພາດ ══ */
+.iv-q{background:#fff;border:1.5px solid var(--line);border-left:4px solid var(--gold);
+  border-radius:10px;padding:.9rem 1rem;margin-top:1rem}
+.iv-q .qn{font-family:'Noto Serif Lao',serif;font-weight:700;color:var(--navy);font-size:.92rem}
+.iv-q .qhint{font-size:.78rem;color:var(--ink-soft);margin:.15rem 0 .4rem;line-height:1.7}
+.iv-q .qhint b{color:#7A5F22}
+
+/* ══ ຄັງຕົວຢ່າງ ══ */
+details.ex{border:1.5px solid var(--line);border-radius:12px;background:#fff;margin-top:.8rem;overflow:hidden}
+details.ex summary{cursor:pointer;list-style:none;padding:.85rem 1.1rem;display:flex;align-items:center;gap:.6rem;
+  font-family:'Noto Serif Lao',serif;font-weight:700;color:var(--navy);font-size:.94rem}
+details.ex summary::after{content:"+";margin-left:auto;font-size:1.2rem;color:var(--gold)}
+details.ex[open] summary::after{content:"−"}
+details.ex .ex-body{padding:0 1.1rem 1rem;font-size:.87rem}
+.ex-item{margin-top:.9rem}
+.ex-item .ex-t{font-weight:700;color:var(--crimson);font-size:.87rem}
+.ex-item .ex-d{font-size:.8rem;color:var(--ink-soft);margin:.15rem 0 .35rem;line-height:1.7}
+.ex-pre{position:relative;background:var(--mist);border:1px dashed var(--line);border-radius:8px;padding:.7rem .85rem}
+.ex-pre pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.83rem;line-height:1.8;color:var(--ink)}
+.ex-copy{position:absolute;top:.45rem;right:.5rem;border:1px solid var(--line);background:#fff;border-radius:6px;
+  padding:.15rem .6rem;font-size:.7rem;cursor:pointer;font-family:inherit;color:var(--ink-soft)}
+.ex-copy:hover{border-color:var(--gold);color:var(--navy)}
+.ex-note{background:#F0F4FA;border-left:4px solid var(--navy);border-radius:6px;padding:.6rem .8rem;
+  font-size:.8rem;margin-top:.6rem;color:var(--navy-soft)}
+.bad{color:var(--crimson);font-weight:600}
+.good{color:var(--ok);font-weight:600}
+
+/* generate */
+.gen-wrap{text-align:center;margin:1.8rem 0}
+#genBtn{font-family:'Noto Serif Lao',serif;font-size:1.08rem;font-weight:700;color:#fff;cursor:pointer;
+  background:linear-gradient(150deg,var(--crimson) 0%,var(--crimson-deep) 100%);
+  border:none;border-radius:999px;padding:.95rem 2.6rem;box-shadow:0 10px 24px rgba(176,30,46,.32);transition:transform .15s}
+#genBtn:hover{transform:translateY(-2px)}
+.gen-note{font-size:.78rem;color:var(--ink-soft);margin-top:.5rem}
+.gen-err{color:var(--crimson);font-size:.84rem;margin-top:.4rem;min-height:1.2em;font-weight:600}
+
+/* ══ OUTPUT ══ */
+#result{display:none}
+#result.show{display:block}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:6px;position:relative;
+  padding:2.2rem 1.8rem 1.8rem;box-shadow:var(--shadow)}
+.sheet::before{content:"";position:absolute;inset:10px;border:1px solid #E8E2D2;border-radius:3px;pointer-events:none}
+.sheet-head{text-align:center;font-family:'Noto Serif Lao',serif;color:var(--navy);margin-bottom:1rem;position:relative}
+.sheet-head .l1{font-weight:700;font-size:.95rem}
+.sheet-head .l2{font-size:.8rem;color:var(--crimson);font-weight:600}
+.sheet-head hr{border:none;border-top:2px solid var(--gold);width:120px;margin:.6rem auto 0}
+#promptOut{width:100%;border:1.5px dashed transparent;border-radius:8px;background:transparent;
+  font-family:inherit;font-size:.92rem;line-height:1.9;color:var(--ink);resize:none;overflow:hidden;
+  min-height:120px;padding:.4rem .5rem;position:relative}
+#promptOut:hover{border-color:var(--line)}
+#promptOut:focus{outline:none;border-color:var(--gold);background:#FFFDF7}
+.edit-note{font-size:.75rem;color:var(--ink-soft);text-align:center;margin-top:.2rem;position:relative}
+.save-status{font-size:.74rem;color:var(--ok);font-weight:600}
+.sheet-tools{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin-top:1rem;position:relative}
+.copy-btn{display:inline-flex;align-items:center;gap:.45rem;cursor:pointer;border:none;border-radius:999px;
+  background:var(--navy);color:#fff;font-family:inherit;font-weight:600;font-size:.88rem;padding:.6rem 1.3rem}
+.copy-btn:hover{background:var(--navy-soft)}
+.copy-btn.done{background:var(--ok)}
+.dl-btn{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;border:1.5px solid var(--navy);
+  border-radius:999px;background:#fff;color:var(--navy);font-family:inherit;font-weight:600;font-size:.82rem;padding:.5rem 1.1rem}
+.dl-btn:hover{background:var(--mist)}
+.dl-btn.danger{border-color:var(--crimson);color:var(--crimson)}
+.dl-btn.danger:hover{background:#FDF3F4}
+.clear-top{position:absolute;top:-0.6rem;right:0;border:1px solid var(--line);background:#fff;border-radius:8px;
+  padding:.2rem .7rem;font-size:.74rem;cursor:pointer;font-family:inherit;color:var(--ink-soft);z-index:2}
+.clear-top:hover{border-color:var(--crimson);color:var(--crimson)}
+.char-count{font-size:.74rem;color:var(--ink-soft);margin-left:auto}
+.next-steps{margin-top:1.3rem}
+.next-steps h3{font-size:1rem;color:var(--navy);margin-bottom:.5rem}
+.next-steps ol{padding-left:1.3rem;font-size:.88rem}
+.next-steps li{margin-bottom:.45rem}
+.mini-prompt{background:var(--mist);border:1px dashed var(--line);border-radius:8px;padding:.55rem .8rem;
+  font-size:.84rem;margin-top:.3rem;display:flex;justify-content:space-between;gap:.6rem;align-items:center}
+.mini-prompt code{font-family:inherit;flex:1}
+.mini-copy{flex:none;border:1px solid var(--line);background:#fff;border-radius:6px;padding:.2rem .6rem;
+  font-size:.72rem;cursor:pointer;font-family:inherit;color:var(--ink-soft)}
+.mini-copy:hover{border-color:var(--gold);color:var(--navy)}
+
+/* tips */
+details.tips{margin-bottom:1.3rem;background:var(--paper);border-radius:var(--radius);
+  border:1px solid rgba(215,220,228,.7);box-shadow:var(--shadow)}
+details.tips summary{cursor:pointer;padding:1rem 1.5rem;font-family:'Noto Serif Lao',serif;font-weight:600;
+  color:var(--navy);list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:.98rem}
+details.tips summary::after{content:"+";font-size:1.3rem;color:var(--gold)}
+details.tips[open] summary::after{content:"−"}
+details.tips .tips-body{padding:0 1.5rem 1.2rem;font-size:.88rem}
+details.tips .tips-body b{color:var(--navy)}
+details.tips ul{padding-left:1.2rem}
+details.tips li{margin-bottom:.4rem}
+.warn{background:#FBF3EE;border-left:4px solid var(--crimson);border-radius:6px;
+  padding:.7rem .9rem;font-size:.83rem;margin-top:.8rem;color:#7A2A1A}
+
+footer{text-align:center;font-size:.8rem;color:var(--ink-soft);padding:0 1rem 2.6rem;line-height:2}
+footer .quote{font-family:'Noto Serif Lao',serif;color:var(--navy-soft);margin-bottom:.8rem}
+footer .nm{font-family:'Noto Serif Lao',serif;font-weight:700;color:var(--navy);font-size:.92rem}
+footer .ph{color:var(--crimson);font-weight:600}
+footer hr{border:none;border-top:1px solid var(--line);width:180px;margin:.2rem auto .8rem}
+@media print{header,#gate,.gen-wrap,details.tips,footer,#modeCard{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ══════════ ປະຕູລະຫັດ ══════════ -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="emblem">🛕</div>
+    <h1>ບຸນບາຣະມີ AI · Prompt Builder · ເວີຊັນ 1</h1>
+    <p>ເຄື່ອງມືສະເພາະສະມາຊິກ — ກະລຸນາປ້ອນລະຫັດເຂົ້າໃຊ້ທີ່ໄດ້ຮັບຈາກຜູ້ພັດທະນາ</p>
+    <div class="pw-wrap">
+      <input type="password" id="gateCode" placeholder="ລະຫັດເຂົ້າໃຊ້" autocomplete="off">
+      <button type="button" class="pw-eye" id="pwEye" title="ເບິ່ງ/ເຊື່ອງລະຫັດ">👁</button>
+    </div>
+    <button class="go" id="gateBtn" type="button">ເຂົ້າສູ່ເຄື່ອງມື</button>
+    <div class="gate-err" id="gateErr"></div>
+    <div class="js-warn" id="jsWarn">
+      ⚠️ <b>ຖ້າກົດປຸ່ມແລ້ວບໍ່ມີຫຍັງເກີດຂຶ້ນ</b> — ສະແດງວ່າທ່ານກຳລັງເປີດໃນໂໝດ "ເບິ່ງຕົວຢ່າງ" ຂອງ iPhone/iPad ເຊິ່ງລະບົບ iOS ປິດການເຮັດວຽກຂອງເຄື່ອງມືໄວ້.<br><br>
+      <b>ວິທີແກ້ (iPhone/iPad):</b> ໃຫ້ໃຊ້ <b>ລີ້ງເວັບ (https)</b> ທີ່ຜູ້ພັດທະນາສົ່ງໃຫ້ ໂດຍເປີດຜ່ານ Safari ຫຼື Chrome ໂດຍກົງ — ຢ່າເປີດຈາກໄຟລ໌ແນບ.<br>
+      ຕິດຕໍ່ຂໍລີ້ງ: ໂທ/WhatsApp 020 5411 8111
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="head-in">
+    <span class="eyebrow">ເຄື່ອງມືຊ່ວຍສັ່ງການ · ເວີຊັນ 1 · ຮອງຮັບ 7 ໂໝດ · ພາກລັດ-ທຸລະກິດ-ບຸກຄົນ</span>
+    <h1>ເຄື່ອງມືສ້າງຂໍ້ຄວາມຄຳສັ່ງ ໂມເດວ <em>“ບຸນບາຣະມີ AI”</em></h1>
+    <div class="tagline">ຜູ້ຊ່ວຍຮ່າງເອກະສານທາງການ ອັດສະລິຍະ</div>
+    <p class="sub">ເລືອກໂໝດ → ຕອບຄຳຖາມ → ກົດປຸ່ມດຽວ ໄດ້ຂໍ້ຄວາມຄຳສັ່ງ (Prompt) ຕາມໂຄງສ້າງມາດຕະຖານ <b>ສະຖານະການ · ຂໍ້ມູນ · ຄຳສັ່ງ</b> — ແກ້ໄຂໄດ້ໂດຍກົງ, ບັນທຶກເປັນໄຟລ໌ເກັບໄວ້ ຫຼື ກັອບປີ້ໄປສັ່ງການໂມເດວທັນທີ.</p>
+    <p class="motto">ເລື່ອງເອກະສານ ມອບໃຫ້ຂ້າພະເຈົ້າ... ເອົາເວລາຂອງທ່ານໄປໃຊ້ຊີວິດ</p>
+  </div>
+</header>
+
+<main>
+
+  <details class="tips">
+    <summary>📖 ຫຼັກການສັ່ງການ 4 ຂັ້ນຕອນ (ອ່ານກ່ອນໃຊ້ຄັ້ງທຳອິດ)</summary>
+    <div class="tips-body">
+      <ul>
+        <li><b>ຂັ້ນຕອນ 1 — ກະກຽມ:</b> ກຳນົດປະເພດເອກະສານ, ໂຄງສ້າງ, ໂທນສຽງ ແລະ ຮວບຮວມໄຟລ໌ອ້າງອີງໄວ້ໃນໂຟນເດີດຽວ.</li>
+        <li><b>ຂັ້ນຕອນ 2 — ຂຽນຄຳສັ່ງ:</b> ໃຊ້ເຄື່ອງມືນີ້ຊ່ວຍປະກອບ 3 ອົງປະກອບ: ສະຖານະການ (Context), ຂໍ້ມູນອ້າງອີງ (Data), ຄຳສັ່ງຫຼັກ (Command). ຍິ່ງລະອຽດ ຜົນລັບຍິ່ງດີ ແລະ ຍິ່ງປະຢັດ Token.</li>
+        <li><b>ຂັ້ນຕອນ 3 — ສົນທະນາປັບປຸງ:</b> ຜົນຄັ້ງທຳອິດອາດຍັງບໍ່ສົມບູນ 100% — ອ່ານ, ກວດ, ແລ້ວສັ່ງປັບປຸງເທື່ອລະຈຸດ. ຈື່ກົດເຫຼັກ: <b>1 ປ່ອງຢ້ຽມສົນທະນາ = 1 ຫົວຂໍ້ວຽກ</b>.</li>
+        <li><b>ຂັ້ນຕອນ 4 — ຈັດໜ້າ:</b> ກັອບປີ້ເນື້ອໃນໄປວາງໃສ່ Template ໃນ MS Word, ຈັດໜ້າ ແລ້ວບັນທຶກເປັນ PDF.</li>
+      </ul>
+      <div class="warn">⚠️ <b>ຂໍ້ຫ້າມເດັດຂາດ:</b> ຫ້າມອັບໂຫຼດເອກະສານຄວາມລັບຂອງຊາດ, ຄວາມລັບການຈັດຕັ້ງ ຫຼື ຂໍ້ມູນສ່ວນບຸກຄົນອ່ອນໄຫວ ເຂົ້າໃນລະບົບ AI. — <b>“AI ເປັນພຽງຜູ້ຊ່ວຍ, ບໍ່ແມ່ນຜູ້ຕັດສິນ ແລະ ເຮັດແທນ”</b>: ທ່ານຕ້ອງກວດສອບຄວາມຖືກຕ້ອງຂອງເນື້ອໃນທຸກຄັ້ງ.</div>
+    </div>
+  </details>
+
+  <details class="tips" id="managePanel">
+    <summary>🗂 ຄັງຂໍ້ມູນສ່ວນຕົວຂອງຂ້ອຍ (ບັນທຶກໄວ້ໃນເຄື່ອງນີ້ — ເພີ່ມ/ລຶບ ໄດ້ຕາມໃຈ)</summary>
+    <div class="tips-body" id="manageBody"></div>
+  </details>
+
+  <!-- ══════════ ເລືອກໂໝດ ══════════ -->
+  <section class="card" id="modeCard">
+    <div class="step-head">
+      <div class="step-num">⚙</div>
+      <div>
+        <h2>ເລືອກໂໝດການໃຊ້ງານ</h2>
+        <div class="hint">ທ່ານກຳລັງຢູ່ໃນສະຖານະການໃດ?</div>
+      </div>
+    </div>
+    <div class="mode-grid">
+      <label class="mode-card"><input type="radio" name="mode" value="interview" checked>
+        <div class="mc"><div class="ic">🎤</div><b>ໂໝດສຳພາດ<span class="tag">ແນະນຳ</span></b><span>ຕອບຄຳຖາມນຳພາເທື່ອລະຂໍ້ ພ້ອມຄຳແນະນຳຕາມປະເພດເອກະສານ</span></div></label>
+      <label class="mode-card"><input type="radio" name="mode" value="single">
+        <div class="mc"><div class="ic">📄</div><b>ຮ່າງສະບັບດຽວ</b><span>ເລົ່າສະຖານະການເອງແບບອິດສະລະ ຮ່າງເອກະສານ 1 ສະບັບ</span></div></label>
+      <label class="mode-card"><input type="radio" name="mode" value="batch">
+        <div class="mc"><div class="ic">📚</div><b>ຮ່າງຫຼາຍສະບັບ</b><span>ຕ້ອງຮ່າງ 2 ສະບັບຂຶ້ນໄປ — ແຍກລາຍລະອຽດສະເພາະຂອງແຕ່ລະສະບັບ</span></div></label>
+      <label class="mode-card"><input type="radio" name="mode" value="followup">
+        <div class="mc"><div class="ic">🔗</div><b>ຄຳສັ່ງຕໍ່ເນື່ອງ</b><span>ຮ່າງສະບັບກ່ອນສຳເລັດແລ້ວ ຢາກສັ່ງຮ່າງເພີ່ມ ໃນການສົນທະນາເດີມ</span></div></label>
+      <label class="mode-card"><input type="radio" name="mode" value="clone">
+        <div class="mc"><div class="ic">📑</div><b>ຖອດແບບ / ກວດແກ້ / ຫຍໍ້-ຂະຫຍາຍ</b><span>ມີໄຟລ໌ຕົ້ນສະບັບ ຢາກ Clone, ປັບປຸງ ຫຼື ຫຍໍ້/ຂະຫຍາຍຕາມຈຳນວນໜ້າ</span></div></label>
+      <label class="mode-card"><input type="radio" name="mode" value="examples">
+        <div class="mc"><div class="ic">💡</div><b>ຄັງຕົວຢ່າງຄຳສັ່ງ</b><span>ຕົວຢ່າງ ແລະ ແມ່ພິມຄຳສັ່ງສຳເລັດຮູບ ຈາກຄູ່ມືທາງການ — ກັອບໄປປັບໃຊ້ໄດ້ເລີຍ</span></div></label>
+      <label class="mode-card"><input type="radio" name="mode" value="guide">
+        <div class="mc"><div class="ic">📘</div><b>ແນະນຳການໃຊ້ງານ</b><span>ຄູ່ມືອະທິບາຍລະອຽດທຸກຢ່າງໃນລະບົບ — ອ່ານແລ້ວໃຊ້ເອງໄດ້ທັນທີ</span></div></label>
+    </div>
+  </section>
+
+  <!-- ══════════ ໂໝດສຳພາດ ══════════ -->
+  <section class="card" data-modes="interview">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <h2>🎤 ການສຳພາດເກັບຂໍ້ມູນ</h2>
+        <div class="hint">ຕອບເທື່ອລະຂໍ້ — ຄຳແນະນຳໃນແຕ່ລະຂໍ້ ຈະປັບຕາມປະເພດເອກະສານທີ່ທ່ານເລືອກ ໂດຍອັດຕະໂນມັດ</div>
+      </div>
+    </div>
+
+    <label class="f">ຂະແໜງເອກະສານ</label>
+    <div class="opt-row">
+      <label class="opt"><input type="radio" name="ivSector" value="gov" checked><span>🏛 ພາກລັດ / ອົງການຈັດຕັ້ງ</span></label>
+      <label class="opt"><input type="radio" name="ivSector" value="biz"><span>💼 ພາກທຸລະກິດ</span></label>
+      <label class="opt"><input type="radio" name="ivSector" value="per"><span>👤 ບຸກຄົນ</span></label>
+    </div>
+
+    <div class="iv-q">
+      <div class="qn">① ປະເພດເອກະສານ &amp; ຈຸດປະສົງ <span class="req">*</span></div>
+      <div class="qhint" id="ivHintP">ເລືອກປະເພດເອກະສານກ່ອນ ຄຳແນະນຳຈະປາກົດຢູ່ນີ້ (ເພີ່ມປະເພດຂອງທ່ານເອງໄດ້ໃນ 🗂 ຄັງຂໍ້ມູນສ່ວນຕົວ ຂ້າງເທິງ)</div>
+      <select id="ivType"></select>
+      <div class="sf hide" id="ivOtherWrap" style="margin-top:.4rem"><input type="text" id="ivOther" placeholder="ລະບຸຊື່ປະເພດເອກະສານ"><button type="button" class="sf-save save-type" data-scope="iv">💾 ບັນທຶກເຂົ້າຄັງ</button></div>
+      <div id="ivBadge" class="type-badge"></div>
+      <textarea id="ivPurpose" class="short" style="margin-top:.5rem" placeholder="ຈຸດປະສົງຂອງເອກະສານສະບັບນີ້ແມ່ນຫຍັງ?"></textarea>
+    </div>
+
+    <div class="iv-q">
+      <div class="qn">② ພາກສ່ວນອອກເອກະສານ</div>
+      <div class="qhint">ອົງກອນ/ພາກສ່ວນໃດເປັນຜູ້ອອກ? ແລະ ໃຜເປັນຜູ້ລົງລາຍເຊັນ (ຊື່ + ຕຳແໜ່ງ)? — ກົດ ＋ ເພື່ອບັນທຶກໄວ້ໃຊ້ຄືນຕະຫຼອດ</div>
+      <div class="grid2">
+        <div><div class="sf"><input type="text" id="ivSender" list="dl_sender" data-key="sender" placeholder="ພາກສ່ວນອອກເອກະສານ ເຊັ່ນ: ພະແນກ... ແຂວງ..."><button type="button" class="sf-save" data-key="sender">＋ ຈື່ໄວ້</button></div></div>
+        <div><div class="sf"><input type="text" id="ivSigner" list="dl_signer" data-key="signer" placeholder="ຜູ້ລົງລາຍເຊັນ ເຊັ່ນ: ທ່ານ... ຫົວໜ້າພະແນກ..."><button type="button" class="sf-save" data-key="signer">＋ ຈື່ໄວ້</button></div></div>
+      </div>
+    </div>
+
+    <div class="iv-q">
+      <div class="qn">③ ຜູ້ຮັບ / ເປົ້າໝາຍ</div>
+      <div class="qhint">ເອກະສານສົ່ງເຖິງໃຜ ເພື່ອພິຈາລະນາ ຫຼື ໃຜເປັນຜູ້ຕ້ອງປະຕິບັດ? ຖ້າຫຼາຍພາກສ່ວນ ໃຫ້ເລືອກຮູບແບບການຈັດລາຍຊື່ນຳ</div>
+      <div class="sf"><input type="text" id="ivRecv" list="dl_recv" data-key="recv" placeholder="ເຊັ່ນ: ທ່ານຫົວໜ້າກົມ..., ບັນດາຫົວໜ້າຫ້ອງການ... ທົ່ວແຂວງ"><button type="button" class="sf-save" data-key="recv">＋ ຈື່ໄວ້</button></div>
+      <div class="opt-row" style="margin-top:.5rem">
+        <label class="opt"><input type="radio" name="ivRecvStyle" value="single" checked><span>ຜູ້ຮັບດຽວ</span></label>
+        <label class="opt"><input type="radio" name="ivRecvStyle" value="v"><span>ຫຼາຍພາກສ່ວນ — ຈັດລວງຕັ້ງ</span></label>
+        <label class="opt"><input type="radio" name="ivRecvStyle" value="h"><span>ຫຼາຍພາກສ່ວນ — ຈັດລວງນອນ</span></label>
+      </div>
+    </div>
+
+    <div class="iv-q">
+      <div class="qn">④ ບ່ອນອີງ / ນິຕິກຳທີ່ອ້າງເຖິງ</div>
+      <div class="qhint">ວາງລາຍການບ່ອນອີງໄດ້ຫຼາຍແຖວ (ດຶງມຸມລຸ່ມຂວາ ເພື່ອຂະຫຍາຍຊ່ອງ) ຫຼື ໃສ່ຈາກ 📌 ຄັງບ່ອນອີງປະຈຳ ຂອງທ່ານ</div>
+      <textarea id="ivRef" class="short" placeholder="ເຊັ່ນ:&#10;- ອີງຕາມ ດຳລັດວ່າດ້ວຍ... ເລກທີ... ລົງວັນທີ...&#10;- ອີງຕາມ ຂໍ້ຕົກລົງວ່າດ້ວຍການຈັດຕັ້ງ ແລະ ການເຄື່ອນໄຫວຂອງ..."></textarea>
+      <label class="opt" style="margin-top:.5rem;display:inline-block"><input type="checkbox" id="ivIdx" checked><span>📚 ໃຫ້ໂມເດວກວດສອບ ແລະ ຄົ້ນຫາເພີ່ມ ຈາກດັດສະນີນິຕິກຳ Lao_Master_Index.txt</span></label>
+      <div class="lib" data-target="ivRef"></div>
+    </div>
+
+    <div class="iv-q">
+      <div class="qn">⑤ ເນື້ອໃນລະອຽດ <span class="req">*</span></div>
+      <div class="qhint" id="ivHintC">ວັນທີ, ສະຖານທີ, ຕົວເລກ, ເຫດຜົນຄວາມຈຳເປັນ... ຍິ່ງລະອຽດ ຜົນລັບຍິ່ງດີ</div>
+      <textarea id="ivDetail" placeholder="ພິມເນື້ອໃນລະອຽດທັງໝົດໃສ່ນີ້..."></textarea>
+    </div>
+
+    <div class="iv-q">
+      <div class="qn">⑥ ເອກະສານຄັດຕິດ / ໄຟລ໌ອ້າງອີງ</div>
+      <div class="qhint">ບໍ່ຕ້ອງພິມຊື່ໄຟລ໌ — ຖ້າມີ ໃຫ້ອັບໂຫຼດໄຟລ໌ຕົວຈິງພ້ອມກັບຄຳສັ່ງນີ້ ໂມເດວຈະອ່ານຊື່ ແລະ ເນື້ອໃນເອງ</div>
+      <div class="opt-row">
+        <label class="opt"><input type="radio" name="ivAttach" value="none" checked><span>ບໍ່ມີ</span></label>
+        <label class="opt"><input type="radio" name="ivAttach" value="chat"><span>ມີ — ຈະອັບໂຫຼດພ້ອມຄຳສັ່ງ (≤ 4 ໄຟລ໌)</span></label>
+        <label class="opt"><input type="radio" name="ivAttach" value="nblm"><span>ມີ — ເຊື່ອມຜ່ານ NotebookLM</span></label>
+      </div>
+    </div>
+
+    <label class="f" for="ivLen" style="margin-top:1.1rem">ຄວາມຍາວປະມານ (ໜ້າເຈ້ຍ A4)</label>
+    <select id="ivLen">
+      <option value="0,5">ປະມານ 0,5 ໜ້າ</option>
+      <option value="1" selected>ປະມານ 1 ໜ້າ</option>
+      <option value="1,5">ປະມານ 1,5 ໜ້າ</option>
+      <option value="2">ປະມານ 2 ໜ້າ</option>
+      <option value="3">ປະມານ 3 ໜ້າ</option>
+      <option value="5">ປະມານ 5 ໜ້າ</option>
+      <option value="7">ປະມານ 7 ໜ້າ ຫຼື ຫຼາຍກວ່າ</option>
+    </select>
+  </section>
+
+  <!-- ══════════ ຂັ້ນ 1: ປະເພດເອກະສານ (ສະບັບດຽວ) ══════════ -->
+  <section class="card" data-modes="single">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <h2>ເລືອກປະເພດເອກະສານ</h2>
+        <div class="hint">ລະບົບຈະຈຳແນກໃຫ້ອັດຕະໂນມັດ ວ່າເປັນປະເພດ A (ສັ່ງບາດດຽວ) ຫຼື B (ຂໍໂຄງຮ່າງກ່ອນ ຂຽນເທື່ອລະພາກ) — ເພີ່ມປະເພດຂອງທ່ານເອງໄດ້ໃນ 🗂 ຄັງຂໍ້ມູນສ່ວນຕົວ</div>
+      </div>
+    </div>
+    <label class="f" for="docType">ປະເພດເອກະສານ <span class="req">*</span></label>
+    <select id="docType" class="doc-select"></select>
+    <div id="otherWrap" class="hide">
+      <label class="f" for="otherName">ລະບຸຊື່ປະເພດເອກະສານ</label>
+      <div class="sf"><input type="text" id="otherName" placeholder="ເຊັ່ນ: ບົດບັນທຶກກອງປະຊຸມ"><button type="button" class="sf-save save-type" data-scope="single">💾 ບັນທຶກເຂົ້າຄັງ</button></div>
+      <div class="hint-line">💡 ກົດ “ບັນທຶກເຂົ້າຄັງ” ແລ້ວຊື່ນີ້ຈະຖືກຈື່ໄວ້ຖາວອນ ແລະ ປາກົດໃນລາຍການເລືອກ ⭐ ປະເພດຂອງຂ້ອຍ ທຸກໂໝດ</div>
+    </div>
+    <div id="typeBadge" class="type-badge"></div>
+    <label class="f">ຂຽນໃນນາມ</label>
+    <div class="opt-row">
+      <label class="opt"><input type="radio" name="inname" value="ໄດ້ຮັບມອບໝາຍຈາກການຈັດຕັ້ງ" checked><span>ໃນນາມການຈັດຕັ້ງ / ອົງກອນ</span></label>
+      <label class="opt"><input type="radio" name="inname" value="ຂຽນໃນນາມສ່ວນຕົວ"><span>ໃນນາມສ່ວນຕົວ</span></label>
+    </div>
+  </section>
+
+  <!-- ══════════ ຂັ້ນ 1: ຮ່າງຫຼາຍສະບັບ / ຕໍ່ເນື່ອງ ══════════ -->
+  <section class="card" data-modes="batch followup">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <h2 id="docListTitle">ລາຍການເອກະສານທີ່ຕ້ອງການຮ່າງ</h2>
+        <div class="hint" id="docListHint">ແຕ່ລະສະບັບແຍກລາຍລະອຽດຂອງໃຜຂອງລາວ (ສະຖານະການ, ຜູ້ອອກ, ຜູ້ເຊັນ, ຜູ້ຮັບ, ໂທນສຽງ) — ເພື່ອບໍ່ໃຫ້ຂໍ້ມູນປົນເປກັນ. ລະບົບຈະສັ່ງໃຫ້ AI ຮ່າງເທື່ອລະສະບັບຕາມລຳດັບ</div>
+      </div>
+    </div>
+    <div id="prevWrap" class="hide">
+      <label class="f" for="prevDocs">ເອກະສານທີ່ຮ່າງສຳເລັດແລ້ວ ໃນການສົນທະນານີ້ <span class="req">*</span> <small>(ເພື່ອໃຫ້ AI ຮູ້ວ່າຈະສືບຕໍ່ຈາກຫຍັງ)</small></label>
+      <input type="text" id="prevDocs" placeholder="ເຊັ່ນ: ໜັງສືເຊີນປະຊຸມສະຫຼຸບວຽກງານ 6 ເດືອນ">
+    </div>
+    <div id="sharedCtxWrap">
+      <label class="f" for="sharedCtx">ສະຖານະການລວມ / ເລື່ອງລາວທີ່ທຸກສະບັບໃຊ້ຮ່ວມກັນ <small>(ຖ້າມີ — ເລົ່າຄັ້ງດຽວ ບໍ່ຕ້ອງເລົ່າຄືນທຸກສະບັບ)</small></label>
+      <textarea id="sharedCtx" class="short" placeholder="ເຊັ່ນ: ພະແນກ... ຈະຈັດກອງປະຊຸມ... ໃນວັນທີ... ຢູ່ທີ່... ຈຶ່ງຕ້ອງໄດ້ກະກຽມເອກະສານຫຼາຍສະບັບ ດັ່ງລາຍການລຸ່ມນີ້"></textarea>
+      <label class="opt" style="margin-top:.5rem;display:inline-block"><input type="checkbox" id="batchIdx" checked><span>📚 ໃຫ້ໂມເດວກວດສອບບ່ອນອີງ ຈາກດັດສະນີນິຕິກຳ Lao_Master_Index.txt</span></label>
+    </div>
+    <div id="docList" class="full"></div>
+    <button class="add-doc" id="addDocBtn" type="button">＋ ເພີ່ມເອກະສານອີກສະບັບ</button>
+  </section>
+
+  <!-- ══════════ ຂັ້ນ 1: ຖອດແບບ/ກວດແກ້/ຫຍໍ້-ຂະຫຍາຍ ══════════ -->
+  <section class="card" data-modes="clone">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <h2>ໂໝດການເຮັດວຽກກັບໄຟລ໌ຕົ້ນສະບັບ</h2>
+        <div class="hint">ບໍ່ຕ້ອງພິມຊື່ໄຟລ໌ — ພຽງແຕ່ອັບໂຫຼດໄຟລ໌ຕົ້ນສະບັບ (Word/PDF) ພ້ອມກັບຄຳສັ່ງນີ້ ໂມເດວຈະອ່ານເອງ</div>
+      </div>
+    </div>
+    <label class="f">ຕ້ອງການໃຫ້ AI ເຮັດຫຍັງກັບໄຟລ໌ຕົ້ນສະບັບ? <span class="req">*</span></label>
+    <div class="opt-row" style="flex-direction:column;align-items:stretch">
+      <label class="opt"><input type="radio" name="cloneMode" value="1" checked><span>1️⃣ ຖອດຕົ້ນແບບ 100% (Verbatim Clone) — ກ່າຍທຸກຕົວອັກສອນ ເໝາະສຳລັບແກ້ພຽງວັນທີ/ເລກທີ</span></label>
+      <label class="opt"><input type="radio" name="cloneMode" value="2"><span>2️⃣ ດຶງໂຄງສ້າງ (Structure Only) — ຮັກສາຫົວຂໍ້/ໂຄງຮ່າງ ໃສ່ [...ໃສ່ເນື້ອໃນ...] ໃຫ້ຕື່ມໃໝ່</span></label>
+      <label class="opt"><input type="radio" name="cloneMode" value="3"><span>3️⃣ ວິເຄາະ &amp; ປັບໃຊ້ — ກວດແກ້ ຫຼື ຮ່າງສະບັບໃໝ່ ດ້ວຍຮູບແບບ ແລະ ສຳນວນເດີມ</span></label>
+      <label class="opt"><input type="radio" name="cloneMode" value="4"><span>4️⃣ ຫຍໍ້ / ຂະຫຍາຍເນື້ອໃນ — ກຳນົດຄວາມຍາວເປົ້າໝາຍເປັນຈຳນວນໜ້າ (ມີກົນໄກກັນ AI ຫຍໍ້ເກີນເປົ້າ)</span></label>
+    </div>
+    <div id="condenseWrap" class="hide">
+      <div class="grid2">
+        <div>
+          <label class="f" for="srcPages">ຄວາມຍາວຕົ້ນສະບັບ (ໜ້າ A4 ໂດຍປະມານ) <span class="req">*</span></label>
+          <input type="number" id="srcPages" min="1" step="0.5" placeholder="ເຊັ່ນ: 8">
+        </div>
+        <div>
+          <label class="f" for="tgtPages">ຄວາມຍາວເປົ້າໝາຍ (ໜ້າ A4) <span class="req">*</span></label>
+          <input type="number" id="tgtPages" min="0.5" step="0.5" placeholder="ເຊັ່ນ: 5">
+        </div>
+      </div>
+      <label class="f" for="keepList">ສິ່ງທີ່ຕ້ອງຮັກສາໄວ້ຄົບຖ້ວນ <small>(ນອກຈາກ ຕົວເລກ, ຊື່, ວັນທີ, ບ່ອນອີງ ທີ່ລະບົບກຳນົດໃຫ້ແລ້ວ)</small></label>
+      <textarea id="keepList" class="short" placeholder="ເຊັ່ນ: ຕາຕະລາງງົບປະມານທັງໝົດ, ຄຳເຫັນຊີ້ນຳຂອງທ່ານປະທານ, ຂໍ້ສະເໜີທັງ 5 ຂໍ້..."></textarea>
+    </div>
+    <label class="f" for="cloneDetail">ລາຍລະອຽດການປ່ຽນແປງ / ເນື້ອໃນໃໝ່ທີ່ຕ້ອງການ <small>(ຍິ່ງລະອຽດຍິ່ງດີ)</small></label>
+    <textarea id="cloneDetail" placeholder="ເຊັ່ນ: ໃຫ້ປ່ຽນວັນທີເປັນ... ປ່ຽນຊື່ຜູ້ລົງລາຍເຊັນເປັນ... ເນື້ອໃນຂໍ້ 2 ໃຫ້ປັບເປັນ... / ຫຼື: ໃຫ້ຮ່າງແຈ້ງການສະບັບໃໝ່ ເລື່ອງ... ໂດຍໃຊ້ຮູບແບບ ແລະ ສຳນວນຄືສະບັບຕົ້ນແບບ"></textarea>
+  </section>
+
+  <!-- ══════════ ຂັ້ນ 2: ສະຖານະການ ══════════ -->
+  <section class="card" data-modes="single followup">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div>
+        <h2>ສະຖານະການ ຫຼື ບໍລິບົດ (Context)</h2>
+        <div class="hint" id="ctxHint">ຍິ່ງເລົ່າຄວາມເປັນມາລະອຽດເທົ່າໃດ AI ຍິ່ງເຂົ້າໃຈ ແລະ ຫຼຸດການແກ້ໄຂພາຍຫຼັງ</div>
+      </div>
+    </div>
+    <label class="f" for="ctx"><span id="ctxLabel">ຄວາມເປັນມາ ແລະ ເຫດຜົນທີ່ຕ້ອງຮ່າງເອກະສານນີ້</span> <span class="req" id="ctxReq">*</span></label>
+    <textarea id="ctx" placeholder="ຕົວຢ່າງ: ພະແນກສຶກສາທິການ ແລະ ກິລາ ແຂວງ... ຈະຈັດກອງປະຊຸມສະຫຼຸບວຽກງານ 6 ເດືອນຕົ້ນປີ ໃນວັນທີ... ຢູ່ທີ່... ໂດຍມີຜູ້ເຂົ້າຮ່ວມ... ຈຶ່ງຕ້ອງໄດ້ຮ່າງເອກະສານສະບັບນີ້..."></textarea>
+    <div class="grid2">
+      <div>
+        <label class="f" for="sender">ພາກສ່ວນອອກເອກະສານ / ຜູ້ຂຽນ <small>(ຖ້າມີ)</small></label>
+        <div class="sf"><input type="text" id="sender" list="dl_sender" data-key="sender" placeholder="ເຊັ່ນ: ຫ້ອງການກະຊວງ..., ພະແນກ... ແຂວງ..."><button type="button" class="sf-save" data-key="sender">＋ ຈື່ໄວ້</button></div>
+      </div>
+      <div>
+        <label class="f" for="signer">ຜູ້ລົງລາຍເຊັນ <small>(ຖ້າມີ — ຊື່ ແລະ ຕຳແໜ່ງ)</small></label>
+        <div class="sf"><input type="text" id="signer" list="dl_signer" data-key="signer" placeholder="ເຊັ່ນ: ທ່ານ ... ຫົວໜ້າພະແນກ..."><button type="button" class="sf-save" data-key="signer">＋ ຈື່ໄວ້</button></div>
+      </div>
+    </div>
+    <label class="f" for="receiver">ຜູ້ຮັບ / ເປົ້າໝາຍ <small>(ພາກສ່ວນທີ່ເອກະສານສົ່ງເຖິງ ເພື່ອພິຈາລະນາ ຫຼື ຕ້ອງປະຕິບັດ)</small></label>
+    <div class="sf"><input type="text" id="receiver" list="dl_recv" data-key="recv" placeholder="ເຊັ່ນ: ທ່ານຫົວໜ້າກົມ..., ບັນດາຫົວໜ້າຫ້ອງການ... ທົ່ວແຂວງ"><button type="button" class="sf-save" data-key="recv">＋ ຈື່ໄວ້</button></div>
+    <label class="f" for="lawRef">ນິຕິກຳ / ບ່ອນອີງ ທີ່ຕ້ອງການໃຫ້ອ້າງເຖິງ <small>(ວາງໄດ້ຫຼາຍແຖວ — ດຶງມຸມລຸ່ມຂວາເພື່ອຂະຫຍາຍ)</small></label>
+    <textarea id="lawRef" class="short" placeholder="ເຊັ່ນ:&#10;- ອີງຕາມ ກົດໝາຍວ່າດ້ວຍ... ເລກທີ... ລົງວັນທີ...&#10;- ອີງຕາມ ຂໍ້ຕົກລົງວ່າດ້ວຍການຈັດຕັ້ງ ແລະ ການເຄື່ອນໄຫວຂອງ..."></textarea>
+    <label class="opt" style="margin-top:.5rem;display:inline-block"><input type="checkbox" id="singleIdx" checked><span>📚 ໃຫ້ໂມເດວກວດສອບ ແລະ ຄົ້ນຫາເພີ່ມ ຈາກດັດສະນີນິຕິກຳ Lao_Master_Index.txt</span></label>
+    <div class="lib" data-target="lawRef"></div>
+  </section>
+
+  <!-- ══════════ ຂັ້ນ 3: ຂໍ້ມູນອ້າງອີງ ══════════ -->
+  <section class="card" data-modes="single batch followup">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div>
+        <h2>ໄຟລ໌ເອກະສານອ້າງອີງ (Data / Reference)</h2>
+        <div class="hint">ບໍ່ຕ້ອງພິມຊື່ໄຟລ໌ — ພຽງແຕ່ເລືອກຮູບແບບ ແລ້ວອັບໂຫຼດໄຟລ໌ຕົວຈິງພ້ອມຄຳສັ່ງ ໂມເດວຈະອ່ານຊື່ ແລະ ເນື້ອໃນເອງ</div>
+      </div>
+    </div>
+    <div class="opt-row">
+      <label class="opt"><input type="radio" name="dataMode" value="none" checked><span id="noneLabel">ບໍ່ມີໄຟລ໌ອ້າງອີງ</span></label>
+      <label class="opt"><input type="radio" name="dataMode" value="chat"><span>ມີ — ຈະອັບໂຫຼດພ້ອມຄຳສັ່ງ (≤ 4 ໄຟລ໌)</span></label>
+      <label class="opt"><input type="radio" name="dataMode" value="nblm"><span>ມີ — ເຊື່ອມຜ່ານ NotebookLM (ໄຟລ໌ໃຫຍ່/ຫຼາຍ)</span></label>
+    </div>
+    <div class="hint-line">💡 ໄຟລ໌ຕ້ອງກ່ຽວຂ້ອງໂດຍກົງ ແລະ ອ່ານແຈ້ງດີ · ຫ້າມອັບໂຫຼດເອກະສານລັບ ຫຼື ຂໍ້ມູນອ່ອນໄຫວ</div>
+  </section>
+
+  <!-- ══════════ ຂັ້ນ 4: ຄຳສັ່ງຫຼັກ ══════════ -->
+  <section class="card" data-modes="single batch followup clone interview">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div>
+        <h2>ຄຳສັ່ງຫຼັກ (Command / Task)</h2>
+        <div class="hint">ອະທິບາຍພາບຜົນຮັບທີ່ຄາດຫວັງໃຫ້ຊັດເຈນທີ່ສຸດ</div>
+      </div>
+    </div>
+    <div data-modes-inner="single followup interview">
+      <label class="f">ໂທນສຽງ / ລັກສະນະການຂຽນ</label>
+      <div class="opt-row" id="tones">
+        <label class="opt"><input type="checkbox" value="ເປັນທາງການ" checked><span>ເປັນທາງການ</span></label>
+        <label class="opt"><input type="checkbox" value="ຮັດກຸມ ກະທັດຮັດ"><span>ຮັດກຸມ ກະທັດຮັດ</span></label>
+        <label class="opt"><input type="checkbox" value="ເຂົ້າໃຈງ່າຍ"><span>ເຂົ້າໃຈງ່າຍ</span></label>
+        <label class="opt"><input type="checkbox" value="ຂໍຄວາມຮ່ວມມື ນຸ່ມນວນ"><span>ຂໍຄວາມຮ່ວມມື</span></label>
+        <label class="opt"><input type="checkbox" value="ເນັ້ນການສັ່ງການ ໜັກແໜ້ນ"><span>ສັ່ງການ ໜັກແໜ້ນ</span></label>
+      </div>
+      <input type="text" id="toneCustom" placeholder="✍️ ພິມໂທນສຽງເພີ່ມເອງ ເຊັ່ນ: ອົບອຸ່ນ ສະແດງຄວາມຂອບໃຈ, ຈິງຈັງ ເນັ້ນຄວາມຮີບດ່ວນ..." style="margin-top:.5rem">
+    </div>
+    <div class="grid2" data-modes-inner="single">
+      <div>
+        <label class="f" for="length">ຄວາມຍາວປະມານ (ໜ້າເຈ້ຍ A4)</label>
+        <select id="length">
+          <option value="0,5">ປະມານ 0,5 ໜ້າ</option>
+          <option value="1" selected>ປະມານ 1 ໜ້າ</option>
+          <option value="1,5">ປະມານ 1,5 ໜ້າ</option>
+          <option value="2">ປະມານ 2 ໜ້າ</option>
+          <option value="3">ປະມານ 3 ໜ້າ</option>
+          <option value="5">ປະມານ 5 ໜ້າ</option>
+          <option value="7">ປະມານ 7 ໜ້າ ຫຼື ຫຼາຍກວ່າ</option>
+        </select>
+      </div>
+      <div>
+        <label class="f" for="tableNeed">ຕ້ອງການຕາຕະລາງໃນເນື້ອໃນບໍ?</label>
+        <select id="tableNeed">
+          <option value="">ບໍ່ຈຳເປັນ</option>
+          <option value="yes">ຕ້ອງການ — ສະແດງບາງຂໍ້ມູນເປັນຕາຕະລາງ</option>
+        </select>
+      </div>
+    </div>
+    <label class="f" for="emph">ຂໍ້ເນັ້ນໜັກ <small>(ຈຸດທີ່ຕ້ອງມີ ຫຼື ຕ້ອງເນັ້ນ — ຖ້າມີ)</small></label>
+    <textarea id="emph" class="short" placeholder="ເຊັ່ນ: ຮັກສາຕົວເລກສະຖິຕິໃຫ້ຄົບຖ້ວນ, ຕ້ອງລະບຸກຳນົດເວລາຕອບກັບພາຍໃນ 5 ວັນລັດຖະການ..."></textarea>
+    <label class="f" for="forbid">ຂໍ້ຫ້າມ <small>(ສິ່ງທີ່ບໍ່ຕ້ອງການໃຫ້ມີ — ຖ້າມີ)</small></label>
+    <textarea id="forbid" class="short" placeholder="ເຊັ່ນ: ຫ້າມແຕ່ງຕົວເລກ ຫຼື ຂໍ້ມູນທີ່ບໍ່ມີໃນໄຟລ໌ອ້າງອີງ, ຫ້າມໃຊ້ຄຳສັບພາສາຕ່າງປະເທດເກີນຈຳເປັນ..."></textarea>
+  </section>
+
+  <!-- ══════════ ຄັງຕົວຢ່າງ ══════════ -->
+  <section class="card" data-modes="examples">
+    <div class="step-head">
+      <div class="step-num">💡</div>
+      <div>
+        <h2>ຄັງຕົວຢ່າງ ແລະ ແມ່ພິມຄຳສັ່ງສຳເລັດຮູບ</h2>
+        <div class="hint">ສັງລວມຈາກຄູ່ມືທາງການຂອງໂມເດວ “ບຸນບາຣະມີ AI” — ກົດເປີດແຕ່ລະໝວດ ແລ້ວກັອບປີ້ໄປປັບໃຊ້ກັບວຽກຕົວຈິງຂອງທ່ານໄດ້ເລີຍ</div>
+      </div>
+    </div>
+    <div id="exList"></div>
+  </section>
+
+  <!-- ══════════ ໂໝດແນະນຳການໃຊ້ງານ ══════════ -->
+  <section class="card" data-modes="guide">
+    <div class="step-head">
+      <div class="step-num">📘</div>
+      <div>
+        <h2>ຄູ່ມືແນະນຳການໃຊ້ງານ ຢ່າງລະອຽດ</h2>
+        <div class="hint">ອ່ານຕາມລຳດັບ ຫຼື ກົດເປີດສະເພາະຫົວຂໍ້ທີ່ສົງໄສ — ຄູ່ມືນີ້ອະທິບາຍທຸກປຸ່ມ ທຸກໂໝດ ໃນລະບົບ</div>
+      </div>
+    </div>
+    <div id="guideList"></div>
+  </section>
+
+  <div class="gen-wrap" data-modes="interview single batch followup clone">
+    <button id="genBtn" type="button">⚡ ສ້າງຂໍ້ຄວາມຄຳສັ່ງ</button>
+    <div class="gen-err" id="genErr"></div>
+    <div class="gen-note">ຂໍ້ມູນທັງໝົດປະມວນຜົນ ແລະ ບັນທຶກຢູ່ໃນເຄື່ອງຂອງທ່ານເທົ່ານັ້ນ — ໃຊ້ໄດ້ເຖິງແມ່ນບໍ່ມີອິນເຕີເນັດ</div>
+  </div>
+
+  <!-- ══════════ ຜົນລັບ ══════════ -->
+  <section id="result">
+    <div class="sheet">
+      <div class="sheet-head">
+        <button type="button" class="clear-top" id="clearTop" title="ລ້າງຂໍ້ຄວາມຄຳສັ່ງເກົ່າ ເລີ່ມວຽກໃໝ່">🗑 ລ້າງ</button>
+        <div class="l1">ຂໍ້ຄວາມຄຳສັ່ງສຳເລັດຮູບ</div>
+        <div class="l2" id="sheetSub">ສຳລັບສັ່ງການໂມເດວ “ບຸນບາຣະມີ AI”</div>
+        <hr>
+      </div>
+      <textarea id="promptOut" spellcheck="false"></textarea>
+      <div class="edit-note">✍️ ແກ້ໄຂ, ເພີ່ມ ຫຼື ລຶບຂໍ້ຄວາມຂ້າງເທິງໄດ້ໂດຍກົງ — ລະບົບບັນທຶກໃຫ້ອັດຕະໂນມັດ · <span class="save-status" id="saveStatus"></span></div>
+      <div class="sheet-tools">
+        <button class="copy-btn" id="copyBtn" type="button">📋 ກັອບປີ້ຂໍ້ຄວາມຄຳສັ່ງ</button>
+        <button class="dl-btn" id="dlTxt" type="button">💾 ບັນທຶກໄຟລ໌ .txt</button>
+        <button class="dl-btn" id="dlDoc" type="button">💾 ບັນທຶກເປັນ Word (.doc)</button>
+        <button class="dl-btn danger" id="clearBtn" type="button">🗑 ລ້າງ ເລີ່ມວຽກໃໝ່</button>
+        <span class="char-count" id="charCount"></span>
+      </div>
+      <div class="hint-line" style="text-align:center;margin-top:.5rem">💡 ໄຟລ໌ຈະລົງໃນໂຟນເດີ Downloads — ຢາກເລືອກໂຟນເດີເອງທຸກຄັ້ງ ໃຫ້ເປີດ Browser Settings → Downloads → “Ask where to save each file”</div>
+    </div>
+    <div class="card next-steps" id="nextSteps"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="quote">“AI ເປັນພຽງຜູ້ຊ່ວຍ, ບໍ່ແມ່ນຜູ້ຕັດສິນ ແລະ ເຮັດແທນ. ທ່ານຕ່າງຫາກທີ່ເປັນເຈົ້ານາຍ, ຈົ່ງນຳໃຊ້ມັນຢ່າງຖືກວິທີ”</div>
+  <hr>
+  <div class="nm">ພັດທະນາໂດຍ: ທ່ານ ສຸລິສຸກ ທໍ — ຜູ້ພັດທະນາໂມເດວ “ບຸນບາຣະມີ AI” ຜູ້ຊ່ວຍຮ່າງເອກະສານທາງການ ອັດສະລິຍະ</div>
+  <div>ຮອງຫົວໜ້າກົມເອກະສານແຫ່ງຊາດ, ຫ້ອງວ່າການສຳນັກງານນາຍົກລັດຖະມົນຕີ</div>
+  <div class="ph">☎ ເບີໂທ / WhatsApp: 020 5411 8111</div>
+</footer>
+
+<datalist id="dl_sender"></datalist>
+<datalist id="dl_signer"></datalist>
+<datalist id="dl_recv"></datalist>
+
+<script>
+/* ═══════════════ ຕັ້ງຄ່າ ═══════════════
+   ປ່ຽນລະຫັດເຂົ້າໃຊ້ຢູ່ບັນທັດລຸ່ມນີ້ (ຕັ້ງເປັນ "" ຫວ່າງເປົ່າ = ບໍ່ຕ້ອງໃຊ້ລະຫັດ) */
+const ACCESS_CODE = "1188";
+
+/* ---------- ບ່ອນເກັບຂໍ້ມູນ (ຈື່ໄວ້ໃນເຄື່ອງ ຖ້າ Browser ອະນຸຍາດ) ---------- */
+const _mem = {};
+const store = {
+  get(k){ try{ return window.localStorage.getItem(k); }catch(e){ return (k in _mem) ? _mem[k] : null; } },
+  set(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){ _mem[k]=v; } },
+  del(k){ try{ window.localStorage.removeItem(k); }catch(e){ delete _mem[k]; } }
+};
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+/* ---------- ປະຕູລະຫັດ + ຕາເບິ່ງລະຫັດ ---------- */
+document.getElementById('jsWarn').style.display = 'none'; // JS ເຮັດວຽກປົກກະຕິ → ເຊື່ອງຄຳເຕືອນ
+const gate = document.getElementById('gate');
+const gateCode = document.getElementById('gateCode');
+if(!ACCESS_CODE){ gate.style.display='none'; }
+document.getElementById('pwEye').addEventListener('click', ()=>{
+  gateCode.type = (gateCode.type==='password') ? 'text' : 'password';
+});
+function tryGate(){
+  if(gateCode.value.trim() === ACCESS_CODE){ gate.style.display='none'; }
+  else{ document.getElementById('gateErr').textContent = 'ລະຫັດບໍ່ຖືກຕ້ອງ — ກະລຸນາລອງໃໝ່ ຫຼື ຕິດຕໍ່ຜູ້ພັດທະນາ'; }
+}
+document.getElementById('gateBtn').addEventListener('click', tryGate);
+gateCode.addEventListener('keydown', e=>{ if(e.key==='Enter') tryGate(); });
+
+/* ═══════════════ ຄັງຂໍ້ມູນສ່ວນຕົວ (ລາຍການບັນທຶກ) ═══════════════ */
+const FIELD_KEYS = {
+  sender:'ພາກສ່ວນອອກເອກະສານ / ຜູ້ຂຽນ',
+  signer:'ຜູ້ລົງລາຍເຊັນ',
+  recv:'ຜູ້ຮັບ / ເປົ້າໝາຍ'
+};
+function getList(k){ try{ return JSON.parse(store.get('bbList_'+k)||'[]'); }catch(e){ return []; } }
+function setList(k,a){ store.set('bbList_'+k, JSON.stringify(a)); refreshDatalists(); renderManage(); if(k==='doctype'){ refreshDocSelects(); ivFillTypes(); } }
+function refreshDatalists(){
+  Object.keys(FIELD_KEYS).forEach(k=>{
+    const dl = document.getElementById('dl_'+k);
+    if(dl) dl.innerHTML = getList(k).map(v=>`<option value="${esc(v)}">`).join('');
+  });
+}
+/* ປຸ່ມ "＋ ຈື່ໄວ້" ຂ້າງຊ່ອງຂໍ້ມູນ */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.sf-save');
+  if(!b) return;
+  const inp = b.parentElement.querySelector('input');
+  const v = inp.value.trim();
+  const k = b.dataset.key;
+  if(!v){ inp.focus(); return; }
+  const a = getList(k);
+  if(!a.includes(v)) a.push(v);
+  setList(k,a);
+  const old = b.textContent; b.textContent = '✓ ຈື່ແລ້ວ';
+  setTimeout(()=>{ b.textContent = old; }, 1500);
+});
+
+/* ---------- ບັນທຶກປະເພດເອກະສານໃໝ່ ຈາກຊ່ອງ "ອື່ນໆ" ---------- */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.save-type');
+  if(!b) return;
+  const inp = b.parentElement.querySelector('input');
+  const name = inp.value.trim();
+  if(!name){ inp.focus(); return; }
+  let t = 'A', sel = null;
+  if(b.dataset.scope === 'single'){ sel = docType; }
+  else if(b.dataset.scope === 'iv'){ sel = ivType; }
+  else { const it = b.closest('.doc-item'); sel = it ? it.querySelector('.d-type') : null; }
+  if(sel){ const opt = sel.selectedOptions[0]; if(opt && opt.dataset.type) t = opt.dataset.type; }
+  const a = getMyTypes();
+  if(!a.some(o=>o.n===name)) a.push({n:name, t});
+  setMyTypes(a);
+  if(sel){
+    sel.value = name;
+    sel.dispatchEvent(new Event('change'));
+  }
+  const old = b.textContent; b.textContent = '✓ ບັນທຶກແລ້ວ';
+  setTimeout(()=>{ b.textContent = old; }, 1600);
+});
+
+/* ---------- ຄັງບ່ອນອີງປະຈຳ ---------- */
+function getLib(){ try{ return JSON.parse(store.get('bbLawLib')||'[]'); }catch(e){ return []; } }
+function setLib(a){ store.set('bbLawLib', JSON.stringify(a)); renderLibs(); renderManage(); }
+function renderLibs(){
+  const items = getLib();
+  document.querySelectorAll('.lib').forEach(box=>{
+    const target = box.dataset.target;
+    let h = '<div class="lib-head">📌 ຄັງບ່ອນອີງປະຈຳ ຂອງທ່ານ<small>ບັນທຶກໄວ້ໃນເຄື່ອງນີ້ ໃຊ້ຄືນໄດ້ຕະຫຼອດ · ເໝາະສຳລັບບ່ອນອີງທີ່ກຳນົດສິດ ແລະ ພາລະບົດບາດຂອງອົງກອນທ່ານ</small></div>';
+    if(items.length){
+      items.forEach((t,i)=>{
+        h += `<div class="lib-row"><div class="txt">${esc(t)}</div>
+          <button type="button" class="ins" data-i="${i}" data-target="${target}">⤵ ໃສ່</button>
+          <button type="button" class="del" data-i="${i}">✕</button></div>`;
+      });
+    }else{
+      h += '<div class="lib-empty">ຍັງບໍ່ມີລາຍການ — ພິມບ່ອນອີງທີ່ໃຊ້ປະຈຳ ແລ້ວກົດບັນທຶກ ມັນຈະຈື່ໄວ້ໃຫ້ຕະຫຼອດ</div>';
+    }
+    h += `<div class="lib-add"><input type="text" placeholder="ເຊັ່ນ: ອີງຕາມ ຂໍ້ຕົກລົງວ່າດ້ວຍການຈັດຕັ້ງ ແລະ ການເຄື່ອນໄຫວຂອງ... ເລກທີ... ລົງວັນທີ..."><button type="button" class="sv">＋ ບັນທຶກ</button></div>`;
+    box.innerHTML = h;
+  });
+}
+document.addEventListener('click', e=>{
+  const ins = e.target.closest('.lib .ins');
+  if(ins){
+    const ta = document.getElementById(ins.dataset.target);
+    const t = getLib()[+ins.dataset.i];
+    ta.value = ta.value ? (ta.value.replace(/\s+$/,'') + '\n' + t) : t;
+    return;
+  }
+  const del = e.target.closest('.lib .del');
+  if(del){ const a = getLib(); a.splice(+del.dataset.i,1); setLib(a); return; }
+  const sv = e.target.closest('.lib .sv');
+  if(sv){
+    const inp = sv.parentElement.querySelector('input');
+    const v = inp.value.trim();
+    if(!v) return;
+    const a = getLib(); a.push(v); setLib(a);
+  }
+});
+
+/* ---------- ປະເພດເອກະສານຂອງຂ້ອຍ (Custom Doc Types) ---------- */
+function getMyTypes(){ try{ return JSON.parse(store.get('bbList_doctype')||'[]'); }catch(e){ return []; } }
+function setMyTypes(a){ store.set('bbList_doctype', JSON.stringify(a)); renderManage(); refreshDocSelects(); ivFillTypes(); }
+
+/* ---------- ແຜງຈັດການຄັງຂໍ້ມູນສ່ວນຕົວ ---------- */
+function renderManage(){
+  const body = document.getElementById('manageBody');
+  let h = '<div class="hint-line">ຂໍ້ມູນທັງໝົດລຸ່ມນີ້ ບັນທຶກໄວ້ໃນ Browser ຂອງເຄື່ອງນີ້ເທົ່ານັ້ນ — ເປີດໄຟລ໌ນີ້ໃນເຄື່ອງດຽວກັນ ມັນຈະຈື່ໄວ້ໃຫ້ຕະຫຼອດ</div>';
+  // ປະເພດເອກະສານຂອງຂ້ອຍ
+  h += '<div class="mg-sec"><div class="mg-t">📄 ປະເພດເອກະສານຂອງຂ້ອຍ <small style="font-weight:400;color:var(--ink-soft)">(ຈະປາກົດໃນລາຍການເລືອກ ທຸກໂໝດ)</small></div>';
+  const mt = getMyTypes();
+  h += '<div class="chips">' + (mt.length ? mt.map((o,i)=>`<span class="chip">${esc(o.n)} <small>(${o.t})</small><button type="button" class="mg-del" data-g="doctype" data-i="${i}">✕</button></span>`).join('') : '<span class="lib-empty">ຍັງບໍ່ມີ</span>') + '</div>';
+  h += `<div class="mg-add"><input type="text" id="mgTypeName" placeholder="ຊື່ປະເພດເອກະສານ ເຊັ່ນ: ບົດບັນທຶກກອງປະຊຸມ">
+    <select id="mgTypeAB"><option value="A">ປະເພດ A — ສັ້ນ (≤1,5 ໜ້າ)</option><option value="B">ປະເພດ B — ຍາວ/ຊັບຊ້ອນ</option></select>
+    <button type="button" id="mgTypeAdd">＋ ເພີ່ມ</button></div></div>`;
+  // ລາຍການ sender/signer/recv
+  Object.keys(FIELD_KEYS).forEach(k=>{
+    const a = getList(k);
+    h += `<div class="mg-sec"><div class="mg-t">👤 ${FIELD_KEYS[k]}</div><div class="chips">` +
+      (a.length ? a.map((v,i)=>`<span class="chip">${esc(v)}<button type="button" class="mg-del" data-g="${k}" data-i="${i}">✕</button></span>`).join('') : '<span class="lib-empty">ຍັງບໍ່ມີ — ກົດປຸ່ມ ＋ ຈື່ໄວ້ ຂ້າງຊ່ອງຂໍ້ມູນ ເພື່ອບັນທຶກ</span>') + '</div></div>';
+  });
+  // ຄັງບ່ອນອີງ
+  const lib = getLib();
+  h += '<div class="mg-sec"><div class="mg-t">📌 ຄັງບ່ອນອີງປະຈຳ</div><div class="chips">' +
+    (lib.length ? lib.map((v,i)=>`<span class="chip">${esc(v.length>60?v.slice(0,60)+'…':v)}<button type="button" class="mg-del" data-g="lawlib" data-i="${i}">✕</button></span>`).join('') : '<span class="lib-empty">ຍັງບໍ່ມີ — ເພີ່ມໄດ້ໃນຊ່ອງບ່ອນອີງ ຂອງແຕ່ລະໂໝດ</span>') + '</div></div>';
+  body.innerHTML = h;
+}
+document.addEventListener('click', e=>{
+  if(e.target.id === 'mgTypeAdd'){
+    const n = document.getElementById('mgTypeName').value.trim();
+    const t = document.getElementById('mgTypeAB').value;
+    if(!n) return;
+    const a = getMyTypes();
+    if(!a.some(o=>o.n===n)) a.push({n,t});
+    setMyTypes(a);
+    return;
+  }
+  const d = e.target.closest('.mg-del');
+  if(d){
+    const g = d.dataset.g, i = +d.dataset.i;
+    if(g==='lawlib'){ const a=getLib(); a.splice(i,1); setLib(a); }
+    else if(g==='doctype'){ const a=getMyTypes(); a.splice(i,1); setMyTypes(a); }
+    else{ const a=getList(g); a.splice(i,1); setList(g,a); }
+  }
+});
+
+/* ═══════════════ ຖານຂໍ້ມູນປະເພດເອກະສານ ═══════════════ */
+const DOC_TYPES = {
+  A: ['ໜັງສືສະເໜີ','ໜັງສືແຈ້ງຕອບ','ໜັງສືເຊີນ','ໃບຄຳຮ້ອງ','ແຈ້ງຂ່າວ','ແຈ້ງການ','ໃບມອບສິດ','ຂໍ້ຕົກລົງ (ຜົນບັງຄັບສະເພາະ)','ບົດກ່າວເປີດ-ປິດ'],
+  B: ['ບົດລາຍງານ','ບົດສະຫຼຸບ','ແຜນການ','ໂຄງການ','ສັນຍາ','ບົດບັນທຶກຄວາມເຂົ້າໃຈ','ນິຕິກຳ (ກົດໝາຍ / ດຳລັດ / ຄຳສັ່ງ / ຄຳແນະນຳ...)','ຂໍ້ຕົກລົງ (ຜົນບັງຄັບທົ່ວໄປ)','ບົດວິເຄາະ / ບົດວິໄຈ','ບົດປະກອບຄຳເຫັນ','ບົດລາຍງານການເມືອງ','ບົດປາຖະກະຖາ / ບົດກ່າວປາໄສຍາວ']
+};
+function docSelectHTML(){
+  let h = '<option value="">— ກະລຸນາເລືອກ —</option>';
+  const my = getMyTypes();
+  if(my.length){
+    h += '<optgroup label="⭐ ປະເພດຂອງຂ້ອຍ (ບັນທຶກໄວ້)">';
+    my.forEach(o=> h += `<option data-type="${o.t}">${esc(o.n)}</option>`);
+    h += '</optgroup>';
+  }
+  h += '<optgroup label="ປະເພດ A · ເນື້ອໃນງ່າຍດາຍ (ບໍ່ເກີນ 1,5 ໜ້າ A4)">';
+  DOC_TYPES.A.forEach(d=> h += `<option data-type="A">${d}</option>`);
+  h += '</optgroup><optgroup label="ປະເພດ B · ໂຄງສ້າງຊັບຊ້ອນ (ຫຼາຍກວ່າ 1,5 ໜ້າ A4)">';
+  DOC_TYPES.B.forEach(d=> h += `<option data-type="B">${d}</option>`);
+  h += '</optgroup><optgroup label="ອື່ນໆ"><option data-type="A">ອື່ນໆ — ເອກະສານສັ້ນ (ບໍ່ເກີນ 1,5 ໜ້າ)</option><option data-type="B">ອື່ນໆ — ເອກະສານຍາວ/ຊັບຊ້ອນ</option></optgroup>';
+  return h;
+}
+function refreshDocSelects(){
+  document.querySelectorAll('.doc-select, .d-type').forEach(sel=>{
+    const cur = sel.value;
+    sel.innerHTML = docSelectHTML();
+    if(cur) sel.value = cur;
+  });
+}
+
+/* ═══════════════ ໂໝດສຳພາດ: ຄຳແນະນຳປັບຕາມປະເພດ ═══════════════ */
+const IV_DB = {
+  gov:{label:'ພາກລັດ / ອົງການຈັດຕັ້ງ', types:{
+    'ໜັງສືສະເໜີ':{t:'A',p:'ເຊັ່ນ: ຂໍອະນຸມັດງົບປະມານຈັດກອງປະຊຸມ, ຂໍອະນຸມັດແຜນງານ/ໂຄງການ, ຂໍບຸກຄະລາກອນເພີ່ມ, ຂໍອະນຸມັດເດີນທາງໄປວຽກ...',c:'ລະບຸ: ເຫດຜົນຄວາມຈຳເປັນ, ສິ່ງທີ່ຂໍ (ວົງເງິນ/ຈຳນວນ/ລາຍການ), ໄລຍະເວລາ, ຜົນທີ່ຄາດວ່າຈະໄດ້ຮັບ, ກຳນົດເວລາທີ່ຕ້ອງການຄຳຕອບ'},
+    'ແຈ້ງການ':{t:'A',p:'ເຊັ່ນ: ແຈ້ງວັນພັກລັດຖະການ, ແຈ້ງມາດຕະການ/ລະບຽບໃໝ່, ແຈ້ງການເຄື່ອນໄຫວກິດຈະກຳ, ແຈ້ງໂຈະ/ເລື່ອນ...',c:'ລະບຸ: ເລື່ອງທີ່ແຈ້ງ, ວັນທີມີຜົນ ເລີ່ມ-ສິ້ນສຸດ, ສິ່ງທີ່ຜູ້ຮັບຕ້ອງປະຕິບັດ, ຂໍ້ຍົກເວັ້ນ (ຖ້າມີ), ຜູ້ປະສານງານ'},
+    'ໜັງສືເຊີນ':{t:'A',p:'ເຊັ່ນ: ເຊີນເຂົ້າຮ່ວມກອງປະຊຸມ, ເຊີນເປັນປະທານ/ວິທະຍາກອນ, ເຊີນຮ່ວມງານພິທີ...',c:'ລະບຸ: ຊື່ງານ/ກອງປະຊຸມ, ວັນທີ-ເວລາ, ສະຖານທີ, ວາລະສຳຄັນ, ການແຕ່ງກາຍ, ກຳນົດຢືນຢັນເຂົ້າຮ່ວມ, ຜູ້ປະສານງານ + ເບີໂທ'},
+    'ໜັງສືແຈ້ງຕອບ':{t:'A',p:'ເຊັ່ນ: ຕອບຮັບ/ປະຕິເສດຄຳສະເໜີ, ຕອບຢືນຢັນການເຂົ້າຮ່ວມ, ຕອບຜົນການພິຈາລະນາ...',c:'ລະບຸ: ອ້າງເຖິງໜັງສືສະບັບໃດ (ເລກທີ/ວັນທີ/ເລື່ອງ), ຜົນການພິຈາລະນາ, ເຫດຜົນ, ເງື່ອນໄຂ ຫຼື ຂໍ້ສັງເກດ'},
+    'ຂໍ້ຕົກລົງ':{t:'B',p:'ເຊັ່ນ: ແຕ່ງຕັ້ງຄະນະຮັບຜິດຊອບ, ຮັບຮອງເອົາແຜນ/ລະບຽບ, ຈັດຕັ້ງໜ່ວຍງານ...',c:'ລະບຸ: ເນື້ອໃນທີ່ຕົກລົງແຕ່ລະມາດຕາ/ຂໍ້, ລາຍຊື່ + ຕຳແໜ່ງ (ຖ້າແຕ່ງຕັ້ງ), ໜ້າທີ່ຄວາມຮັບຜິດຊອບ, ວັນທີມີຜົນສັກສິດ'},
+    'ຄຳສັ່ງ':{t:'B',p:'ເຊັ່ນ: ຄຳສັ່ງກ່ຽວກັບການເພີ່ມທະວີວຽກງານ..., ຄຳສັ່ງແຕ່ງຕັ້ງ/ຍົກຍ້າຍ...',c:'ລະບຸ: ເຫດຜົນ/ຄວາມເປັນມາ, ເນື້ອໃນສັ່ງການແຕ່ລະຂໍ້, ຜູ້ຮັບຜິດຊອບຈັດຕັ້ງປະຕິບັດ, ວັນທີມີຜົນ'},
+    'ບົດລາຍງານ':{t:'B',p:'ເຊັ່ນ: ລາຍງານຜົນການເຄື່ອນໄຫວປະຈຳເດືອນ/ໄຕມາດ/6ເດືອນ/ປີ, ລາຍງານຜົນກອງປະຊຸມ, ລາຍງານເຫດການ...',c:'ລະບຸ: ໄລຍະລາຍງານ, ຜົນສຳເລັດເດັ່ນ + ຕົວເລກ, ຂໍ້ຄົງຄ້າງ/ບັນຫາ, ສາເຫດ, ບົດຮຽນ, ທິດທາງຕໍ່ໜ້າ, ຂໍ້ສະເໜີຕໍ່ຂັ້ນເທິງ'},
+    'ບົດສະຫຼຸບ':{t:'B',p:'ເຊັ່ນ: ສະຫຼຸບຜົນການຈັດຕັ້ງປະຕິບັດວຽກງານ..., ສະຫຼຸບຜົນກອງປະຊຸມ/ຝຶກອົບຮົມ...',c:'ລະບຸ: ໄລຍະ/ຂອບເຂດ, ຜົນສຳເລັດ + ຕົວເລກ, ດ້ານອ່ອນ-ຂໍ້ຄົງຄ້າງ, ສາເຫດ, ບົດຮຽນຖອດຖອນ, ທິດທາງແຜນການຕໍ່ໜ້າ'},
+    'ແຜນການ / ໂຄງການ':{t:'B',p:'ເຊັ່ນ: ແຜນການເຄື່ອນໄຫວປະຈຳປີ, ໂຄງການກໍ່ສ້າງ/ຝຶກອົບຮົມ/ປັບປຸງ...',c:'ລະບຸ: ຄວາມເປັນມາ, ຈຸດປະສົງ-ຄາດໝາຍ, ກິດຈະກຳຫຼັກ, ງົບປະມານ + ແຫຼ່ງທຶນ, ໄລຍະເວລາ, ຜູ້ຮັບຜິດຊອບ, ການຕິດຕາມປະເມີນຜົນ'},
+    'ໃບມອບສິດ':{t:'A',p:'ເຊັ່ນ: ມອບສິດໃຫ້ຕາງໜ້າເຂົ້າຮ່ວມປະຊຸມ, ມອບສິດເຊັນເອກະສານ/ຮັບເອກະສານ...',c:'ລະບຸ: ຜູ້ມອບສິດ (ຊື່+ຕຳແໜ່ງ), ຜູ້ຮັບມອບສິດ (ຊື່+ຕຳແໜ່ງ), ຂອບເຂດສິດທີ່ມອບ, ໄລຍະເວລາມີຜົນ'},
+    'ບົດກ່າວເປີດ-ປິດ':{t:'A',p:'ເຊັ່ນ: ບົດກ່າວເປີດກອງປະຊຸມ/ຝຶກອົບຮົມ, ບົດກ່າວປິດງານ...',c:'ລະບຸ: ຊື່ງານ, ຜູ້ກ່າວ (ຊື່+ຕຳແໜ່ງ), ແຂກສຳຄັນທີ່ຕ້ອງກ່າວເຖິງ, ໃຈຄວາມສຳຄັນທີ່ຢາກເນັ້ນ, ຄວາມຍາວເວລາກ່າວ (ນາທີ)'},
+    'ອື່ນໆ':{t:'A',p:'ລະບຸປະເພດເອກະສານ ແລະ ຈຸດປະສົງໃຫ້ຊັດເຈນທີ່ສຸດ',c:'ລະບຸ: ວັນທີ, ສະຖານທີ, ບຸກຄົນ/ພາກສ່ວນກ່ຽວຂ້ອງ, ຕົວເລກ, ເຫດຜົນຄວາມຈຳເປັນ ແລະ ລາຍລະອຽດອື່ນໆໃຫ້ຄົບ'}
+  }},
+  biz:{label:'ພາກທຸລະກິດ', types:{
+    'ໜັງສືສະເໜີທຸລະກິດ':{t:'A',p:'ເຊັ່ນ: ສະເໜີຮ່ວມທຸລະກິດ, ສະເໜີສິນຄ້າ/ບໍລິການ, ຂໍເປັນຕົວແທນຈຳໜ່າຍ...',c:'ລະບຸ: ຂໍ້ມູນບໍລິສັດຫຍໍ້, ສິ່ງທີ່ສະເໜີ, ຈຸດເດັ່ນ/ຜົນປະໂຫຍດຕໍ່ຜູ້ຮັບ, ເງື່ອນໄຂເບື້ອງຕົ້ນ, ຊ່ອງທາງຕິດຕໍ່'},
+    'ໃບສະເໜີລາຄາ':{t:'A',p:'ເຊັ່ນ: ສະເໜີລາຄາສິນຄ້າ/ບໍລິການ ຕາມການຮ້ອງຂໍຂອງລູກຄ້າ...',c:'ລະບຸ: ລາຍການສິນຄ້າ/ບໍລິການ + ຈຳນວນ + ລາຄາ, ອາກອນ, ເງື່ອນໄຂຊຳລະ, ໄລຍະຢືນຢັນລາຄາ, ການຈັດສົ່ງ/ຮັບປະກັນ'},
+    'ສັນຍາທຸລະກິດ':{t:'B',p:'ເຊັ່ນ: ສັນຍາຊື້-ຂາຍ, ສັນຍາເຊົ່າ, ສັນຍາຈ້າງເໝົາ, ສັນຍາບໍລິການ...',c:'ລະບຸ: ຄູ່ສັນຍາ (ຝ່າຍ ກ - ຝ່າຍ ຂ), ວັດຖຸປະສົງ, ມູນຄ່າ + ວິທີຊຳລະ, ໄລຍະສັນຍາ, ສິດ-ພັນທະແຕ່ລະຝ່າຍ, ເງື່ອນໄຂຍົກເລີກ, ການແກ້ໄຂຂໍ້ຂັດແຍ່ງ'},
+    'ໜັງສືເຊີນຮ່ວມງານ':{t:'A',p:'ເຊັ່ນ: ເຊີນຮ່ວມງານເປີດຕົວສິນຄ້າ, ເຊີນປະຊຸມຜູ້ຖືຮຸ້ນ, ເຊີນຮ່ວມສຳມະນາ...',c:'ລະບຸ: ຊື່ງານ, ວັນທີ-ເວລາ, ສະຖານທີ, ກຳນົດການຫຍໍ້, ການແຕ່ງກາຍ, ກຳນົດຢືນຢັນ, ຜູ້ປະສານງານ + ເບີໂທ'},
+    'ແຈ້ງການພາຍໃນບໍລິສັດ':{t:'A',p:'ເຊັ່ນ: ແຈ້ງນະໂຍບາຍໃໝ່, ແຈ້ງວັນພັກ, ແຈ້ງປັບປຸງລະບົບ/ໂຄງສ້າງ...',c:'ລະບຸ: ເລື່ອງທີ່ແຈ້ງ, ວັນທີມີຜົນ, ຜູ້ທີ່ກ່ຽວຂ້ອງ, ສິ່ງທີ່ພະນັກງານຕ້ອງປະຕິບັດ, ຊ່ອງທາງຕິດຕໍ່ສຸກເສີນ'},
+    'ບົດລາຍງານຜົນປະກອບການ':{t:'B',p:'ເຊັ່ນ: ລາຍງານຍອດຂາຍປະຈຳເດືອນ/ໄຕມາດ, ລາຍງານຜົນປະກອບການປະຈຳປີ...',c:'ລະບຸ: ໄລຍະລາຍງານ, ຕົວເລກຍອດຂາຍ/ລາຍຮັບ-ລາຍຈ່າຍ/ກຳໄລ, ການປຽບທຽບກັບແຜນ, ບັນຫາ, ແຜນຕໍ່ໜ້າ'},
+    'ໜັງສືທວງໜີ້ / ແຈ້ງເຕືອນ':{t:'A',p:'ເຊັ່ນ: ທວງຍອດຄ້າງຊຳລະ, ແຈ້ງເຕືອນຜິດສັນຍາ ຄັ້ງທີ 1/2/3...',c:'ລະບຸ: ອ້າງເຖິງສັນຍາ/ໃບແຈ້ງໜີ້, ຍອດຄ້າງຊຳລະ, ກຳນົດເວລາຊຳລະ, ຜົນຕາມມາຖ້າບໍ່ປະຕິບັດ, ຊ່ອງທາງຊຳລະ'},
+    'ອື່ນໆ':{t:'A',p:'ລະບຸປະເພດເອກະສານ ແລະ ຈຸດປະສົງໃຫ້ຊັດເຈນທີ່ສຸດ',c:'ລະບຸ: ວັນທີ, ຄູ່ຮ່ວມທຸລະກິດ/ລູກຄ້າ, ຕົວເລກ/ມູນຄ່າ, ເງື່ອນໄຂ ແລະ ລາຍລະອຽດອື່ນໆໃຫ້ຄົບ'}
+  }},
+  per:{label:'ບຸກຄົນ', types:{
+    'ໃບຄຳຮ້ອງ':{t:'A',p:'ເຊັ່ນ: ຂໍອອກໃບຢັ້ງຢືນ, ຂໍອະນຸຍາດ..., ຂໍຄວາມຊ່ວຍເຫຼືອ/ພິຈາລະນາ...',c:'ລະບຸ: ຂໍ້ມູນຜູ້ຮ້ອງ (ຊື່, ອາຍຸ, ອາຊີບ, ທີ່ຢູ່), ເລື່ອງທີ່ຮ້ອງຂໍ, ເຫດຜົນ, ເອກະສານປະກອບ'},
+    'ໜັງສືສະໝັກວຽກ':{t:'A',p:'ເຊັ່ນ: ສະໝັກຕຳແໜ່ງ... ທີ່ບໍລິສັດ/ອົງກອນ...',c:'ລະບຸ: ຕຳແໜ່ງທີ່ສະໝັກ, ແຫຼ່ງທີ່ເຫັນປະກາດ, ວຸດທິການສຶກສາ, ປະສົບການເດັ່ນ, ທັກສະ, ເຫດຜົນທີ່ເໝາະສົມ'},
+    'ຊີວະປະຫວັດຫຍໍ້ (CV)':{t:'B',p:'ເຊັ່ນ: CV ສະໝັກວຽກ, CV ປະກອບການສະເໜີຊື່/ເລື່ອນຊັ້ນ...',c:'ລະບຸ: ຂໍ້ມູນສ່ວນຕົວ, ການສຶກສາ (ປີ-ສະຖາບັນ-ວຸດທິ), ປະຫວັດການເຮັດວຽກ, ທັກສະ/ພາສາ, ຜົນງານເດັ່ນ, ບຸກຄົນອ້າງອີງ'},
+    'ໜັງສືລາອອກ / ຂໍພັກວຽກ':{t:'A',p:'ເຊັ່ນ: ລາອອກຈາກຕຳແໜ່ງ..., ຂໍພັກວຽກ ... ວັນ ເນື່ອງຈາກ...',c:'ລະບຸ: ຕຳແໜ່ງປັດຈຸບັນ, ວັນທີມີຜົນ/ໄລຍະພັກ, ເຫດຜົນ, ການມອບໂອນວຽກ (ຖ້າມີ), ຄຳຂອບໃຈ'},
+    'ໜັງສືມອບສິດສ່ວນບຸກຄົນ':{t:'A',p:'ເຊັ່ນ: ມອບສິດໃຫ້ດຳເນີນທຸລະກຳ/ຮັບເອກະສານແທນ...',c:'ລະບຸ: ຜູ້ມອບ + ຜູ້ຮັບມອບ (ຊື່, ເລກບັດປະຈຳຕົວ, ທີ່ຢູ່), ຂອບເຂດສິດ, ໄລຍະເວລາ'},
+    'ໜັງສືຮ້ອງທຸກ':{t:'A',p:'ເຊັ່ນ: ຮ້ອງທຸກກ່ຽວກັບ... ເຖິງພາກສ່ວນ...',c:'ລະບຸ: ຂໍ້ມູນຜູ້ຮ້ອງ, ເຫດການ (ວັນທີ, ສະຖານທີ, ຜູ້ກ່ຽວຂ້ອງ), ຄວາມເສຍຫາຍ, ສິ່ງທີ່ຮຽກຮ້ອງໃຫ້ແກ້ໄຂ, ຫຼັກຖານປະກອບ'},
+    'ອື່ນໆ':{t:'A',p:'ລະບຸປະເພດເອກະສານ ແລະ ຈຸດປະສົງໃຫ້ຊັດເຈນທີ່ສຸດ',c:'ລະບຸ: ວັນທີ, ບຸກຄົນກ່ຽວຂ້ອງ, ເຫດຜົນ ແລະ ລາຍລະອຽດອື່ນໆໃຫ້ຄົບ'}
+  }}
+};
+
+const ivType = document.getElementById('ivType');
+const ivBadge = document.getElementById('ivBadge');
+const ivLen = document.getElementById('ivLen');
+function ivSector(){ return document.querySelector('input[name=ivSector]:checked').value; }
+function ivFillTypes(){
+  if(!ivType) return;
+  const cur = ivType.value;
+  const types = IV_DB[ivSector()].types;
+  let h = '<option value="">— ກະລຸນາເລືອກປະເພດເອກະສານ —</option>';
+  const my = getMyTypes();
+  if(my.length){
+    h += '<optgroup label="⭐ ປະເພດຂອງຂ້ອຍ (ບັນທຶກໄວ້)">';
+    my.forEach(o=> h += `<option data-type="${o.t}" data-my="1">${esc(o.n)}</option>`);
+    h += '</optgroup>';
+  }
+  Object.keys(types).forEach(k=> h += `<option data-type="${types[k].t}">${esc(k)}</option>`);
+  ivType.innerHTML = h;
+  if(cur) ivType.value = cur;
+  ivUpdateHints();
+}
+function ivInfo(){
+  const opt = ivType.selectedOptions[0];
+  if(!opt || !ivType.value) return null;
+  if(opt.dataset.my) return {t: opt.dataset.type, p:'ລະບຸຈຸດປະສົງຂອງເອກະສານໃຫ້ຊັດເຈນທີ່ສຸດ', c:'ລະບຸ: ວັນທີ, ສະຖານທີ, ບຸກຄົນ/ພາກສ່ວນກ່ຽວຂ້ອງ, ຕົວເລກ, ເຫດຜົນ ແລະ ລາຍລະອຽດອື່ນໆໃຫ້ຄົບ'};
+  return IV_DB[ivSector()].types[ivType.value] || null;
+}
+function ivUpdateHints(){
+  const info = ivInfo();
+  const hp = document.getElementById('ivHintP');
+  const hc = document.getElementById('ivHintC');
+  document.getElementById('ivOtherWrap').classList.toggle('hide', ivType.value !== 'ອື່ນໆ');
+  ivBadge.className = 'type-badge';
+  if(info){
+    hp.innerHTML = '<b>💡 ຕົວຢ່າງຈຸດປະສົງ:</b> ' + info.p;
+    hc.innerHTML = '<b>💡 ຄວນລະບຸ:</b> ' + info.c;
+    document.getElementById('ivPurpose').placeholder = info.p;
+    document.getElementById('ivDetail').placeholder = info.c;
+    if(info.t==='A'){
+      ivBadge.classList.add('show','a');
+      ivBadge.innerHTML = '✅ <b>ເອກະສານປະເພດ A</b> — ຄຳສັ່ງແບບສັ່ງບາດດຽວ ໄດ້ເນື້ອໃນຄົບ';
+      if(parseFloat(ivLen.value.replace(',','.')) > 1.5) ivLen.value='1';
+    }else{
+      ivBadge.classList.add('show','b');
+      ivBadge.innerHTML = '📚 <b>ເອກະສານປະເພດ B</b> — ຄຳສັ່ງແບບຂໍໂຄງຮ່າງກ່ອນ ຂຽນເທື່ອລະພາກສ່ວນ';
+      if(parseFloat(ivLen.value.replace(',','.')) < 2) ivLen.value='3';
+    }
+  }else{
+    hp.textContent = 'ເລືອກປະເພດເອກະສານກ່ອນ ຄຳແນະນຳຈະປາກົດຢູ່ນີ້';
+    hc.textContent = 'ວັນທີ, ສະຖານທີ, ຕົວເລກ, ເຫດຜົນຄວາມຈຳເປັນ... ຍິ່ງລະອຽດ ຜົນລັບຍິ່ງດີ';
+  }
+}
+document.querySelectorAll('input[name=ivSector]').forEach(r=> r.addEventListener('change', ivFillTypes));
+ivType.addEventListener('change', ivUpdateHints);
+
+/* ═══════════════ ສະຫຼັບໂໝດ ═══════════════ */
+let MODE = 'interview';
+function applyMode(){
+  document.querySelectorAll('[data-modes]').forEach(el=>{
+    el.classList.toggle('hide', !el.dataset.modes.split(' ').includes(MODE));
+  });
+  document.querySelectorAll('[data-modes-inner]').forEach(el=>{
+    el.classList.toggle('hide', !el.dataset.modesInner.split(' ').includes(MODE));
+  });
+  document.getElementById('prevWrap').classList.toggle('hide', MODE!=='followup');
+  document.getElementById('sharedCtxWrap').classList.toggle('hide', MODE!=='batch');
+  document.getElementById('docList').classList.toggle('full', MODE==='batch');
+  if(MODE==='batch'){
+    document.getElementById('docListTitle').textContent = 'ຮ່າງຫຼາຍສະບັບ — ລາຍລະອຽດແຕ່ລະສະບັບ';
+    document.getElementById('docListHint').textContent = 'ແຕ່ລະສະບັບແຍກລາຍລະອຽດຂອງໃຜຂອງລາວ (ສະຖານະການ, ໃນນາມ, ຜູ້ອອກ, ຜູ້ເຊັນ, ຜູ້ຮັບ, ໂທນສຽງ) ເພື່ອບໍ່ໃຫ້ຂໍ້ມູນປົນເປກັນ — ລະບົບຈະສັ່ງໃຫ້ AI ຮ່າງເທື່ອລະສະບັບຕາມລຳດັບ';
+  }else if(MODE==='followup'){
+    document.getElementById('docListTitle').textContent = 'ເອກະສານສະບັບຕໍ່ໄປ ທີ່ຕ້ອງການໃຫ້ຮ່າງເພີ່ມ';
+    document.getElementById('docListHint').textContent = 'AI ຈະນຳໃຊ້ສະຖານະການ ແລະ ຂໍ້ມູນເດີມໃນການສົນທະນາຢູ່ແລ້ວ — ລະບຸສະເພາະສະບັບໃໝ່ທີ່ຕ້ອງການ';
+    document.getElementById('ctxLabel').textContent = 'ຂໍ້ມູນເພີ່ມເຕີມ / ການປ່ຽນແປງ ຈາກສະຖານະການເດີມ (ຖ້າມີ)';
+    document.getElementById('ctxHint').textContent = 'ຕື່ມສະເພາະສິ່ງໃໝ່ ຫຼື ສິ່ງທີ່ປ່ຽນແປງ — ບໍ່ຕ້ອງເລົ່າເລື່ອງເດີມຄືນ';
+    document.getElementById('ctxReq').textContent='';
+  }
+  if(MODE==='single'){
+    document.getElementById('ctxLabel').textContent = 'ຄວາມເປັນມາ ແລະ ເຫດຜົນທີ່ຕ້ອງຮ່າງເອກະສານນີ້';
+    document.getElementById('ctxHint').textContent = 'ຍິ່ງເລົ່າຄວາມເປັນມາລະອຽດເທົ່າໃດ AI ຍິ່ງເຂົ້າໃຈ ແລະ ຫຼຸດການແກ້ໄຂພາຍຫຼັງ';
+    document.getElementById('ctxReq').textContent='*';
+  }
+  document.getElementById('noneLabel').textContent = (MODE==='followup') ? 'ບໍ່ມີໄຟລ໌ໃໝ່ (ໃຊ້ໄຟລ໌ເດີມໃນການສົນທະນາ)' : 'ບໍ່ມີໄຟລ໌ອ້າງອີງ';
+  if(MODE==='batch' || MODE==='followup'){
+    const min = MODE==='batch' ? 2 : 1;
+    while(docItems().length < min) addDocItem();
+    renumber();
+  }
+  document.getElementById('genErr').textContent='';
+}
+document.querySelectorAll('input[name=mode]').forEach(r=>{
+  r.addEventListener('change', ()=>{ MODE = r.value; applyMode(); });
+});
+
+/* ---------- ໂໝດສະບັບດຽວ: ຈຳແນກ A/B ---------- */
+const docType = document.getElementById('docType');
+const typeBadge = document.getElementById('typeBadge');
+const lengthSel = document.getElementById('length');
+function currentType(sel){
+  const opt = sel.selectedOptions[0];
+  return opt && opt.dataset.type ? opt.dataset.type : '';
+}
+docType.addEventListener('change', ()=>{
+  const t = currentType(docType);
+  document.getElementById('otherWrap').classList.toggle('hide', !docType.value.startsWith('ອື່ນໆ'));
+  typeBadge.className = 'type-badge';
+  if(t==='A'){
+    typeBadge.classList.add('show','a');
+    typeBadge.innerHTML = '✅ <b>ເອກະສານປະເພດ A</b> — ເນື້ອໃນງ່າຍດາຍ ບໍ່ເກີນ 1,5 ໜ້າ A4 → ຄຳສັ່ງແບບ <b>ສັ່ງບາດດຽວ ໄດ້ເນື້ອໃນຄົບ</b>';
+    if(parseFloat(lengthSel.value.replace(',','.')) > 1.5) lengthSel.value = '1';
+  }else if(t==='B'){
+    typeBadge.classList.add('show','b');
+    typeBadge.innerHTML = '📚 <b>ເອກະສານປະເພດ B</b> — ໂຄງສ້າງຊັບຊ້ອນ ຍາວກວ່າ 1,5 ໜ້າ A4 → ຄຳສັ່ງແບບ <b>ຂໍໂຄງຮ່າງ (Outline) ກ່ອນ</b> ແລ້ວຂຽນເທື່ອລະພາກສ່ວນ';
+    if(parseFloat(lengthSel.value.replace(',','.')) < 2) lengthSel.value = '3';
+  }
+});
+
+/* ---------- ໂໝດຖອດແບບ: ສະແດງຊ່ອງຫຍໍ້-ຂະຫຍາຍ ---------- */
+document.querySelectorAll('input[name=cloneMode]').forEach(r=>{
+  r.addEventListener('change', ()=>{
+    document.getElementById('condenseWrap').classList.toggle('hide',
+      document.querySelector('input[name=cloneMode]:checked').value !== '4');
+  });
+});
+
+/* ═══════════════ ລາຍການເອກະສານ (ຫຼາຍສະບັບ/ຕໍ່ເນື່ອງ) ═══════════════ */
+const docListEl = document.getElementById('docList');
+function docItems(){ return [...docListEl.querySelectorAll('.doc-item')]; }
+function addDocItem(){
+  const div = document.createElement('div');
+  div.className = 'doc-item';
+  div.innerHTML = `
+    <button class="rm" type="button">✕ ລຶບ</button>
+    <div class="doc-title">ເອກະສານທີ <span class="dnum"></span><span class="doc-badge hide"></span></div>
+    <label class="f">ປະເພດເອກະສານ <span class="req">*</span></label>
+    <select class="d-type">${docSelectHTML()}</select>
+    <div class="sf d-other-wrap hide" style="margin-top:.4rem"><input type="text" class="d-other" placeholder="ລະບຸຊື່ປະເພດເອກະສານ"><button type="button" class="sf-save save-type" data-scope="item">💾 ບັນທຶກເຂົ້າຄັງ</button></div>
+    <div class="d-ext">
+      <label class="f">ສະຖານະການສະເພາະສະບັບນີ້ <small>(ຄວາມເປັນມາ, ຈຸດປະສົງ, ວັນທີ, ຕົວເລກ... ຂອງສະບັບນີ້ໂດຍສະເພາະ)</small></label>
+      <textarea class="d-ctx short" placeholder="ເຊັ່ນ: ສະບັບນີ້ຂຽນໃນນາມສ່ວນຕົວ ເພື່ອສະເໜີຕໍ່ການຈັດຕັ້ງ ເລື່ອງ... ເນື່ອງຈາກ..."></textarea>
+      <label class="f">ຂຽນໃນນາມ</label>
+      <select class="d-inname">
+        <option value="ໄດ້ຮັບມອບໝາຍຈາກການຈັດຕັ້ງ">ໃນນາມການຈັດຕັ້ງ / ອົງກອນ</option>
+        <option value="ຂຽນໃນນາມສ່ວນຕົວ">ໃນນາມສ່ວນຕົວ</option>
+      </select>
+      <div class="grid2">
+        <div>
+          <label class="f">ພາກສ່ວນອອກເອກະສານ <small>(ຖ້າມີ)</small></label>
+          <div class="sf"><input type="text" class="d-sender" list="dl_sender" placeholder="ເຊັ່ນ: ພະແນກ..."><button type="button" class="sf-save" data-key="sender">＋</button></div>
+        </div>
+        <div>
+          <label class="f">ຜູ້ລົງລາຍເຊັນ <small>(ຖ້າມີ)</small></label>
+          <div class="sf"><input type="text" class="d-signer" list="dl_signer" placeholder="ເຊັ່ນ: ທ່ານ... ຫົວໜ້າ..."><button type="button" class="sf-save" data-key="signer">＋</button></div>
+        </div>
+      </div>
+      <label class="f">ໂທນສຽງຂອງສະບັບນີ້ <small>(ຖ້າຕ່າງຈາກສະບັບອື່ນ)</small></label>
+      <input type="text" class="d-tone" placeholder="ເຊັ່ນ: ເປັນທາງການ ຂໍຄວາມຮ່ວມມືນຸ່ມນວນ / ສັ່ງການໜັກແໜ້ນ">
+    </div>
+    <div class="grid2">
+      <div>
+        <label class="f">ຜູ້ຮັບ / ເປົ້າໝາຍ <small>(ຖ້າມີ)</small></label>
+        <div class="sf"><input type="text" class="d-recv" list="dl_recv" placeholder="ເຊັ່ນ: ບັນດາຫົວໜ້າຫ້ອງການ..."><button type="button" class="sf-save" data-key="recv">＋</button></div>
+      </div>
+      <div>
+        <label class="f">ຄວາມຍາວປະມານ (ໜ້າ A4)</label>
+        <select class="d-len">
+          <option value="0,5">0,5 ໜ້າ</option><option value="1" selected>1 ໜ້າ</option>
+          <option value="1,5">1,5 ໜ້າ</option><option value="2">2 ໜ້າ</option>
+          <option value="3">3 ໜ້າ</option><option value="5">5 ໜ້າ</option><option value="7">7 ໜ້າ ຂຶ້ນໄປ</option>
+        </select>
+      </div>
+    </div>
+    <label class="f">ຈຸດປະສົງ / ໝາຍເຫດສະເພາະສະບັບນີ້ <small>(ຖ້າມີ)</small></label>
+    <input type="text" class="d-note" placeholder="ເຊັ່ນ: ເນັ້ນຂໍໃຫ້ຢືນຢັນເຂົ້າຮ່ວມກ່ອນວັນທີ...">
+  `;
+  const sel = div.querySelector('.d-type');
+  const badge = div.querySelector('.doc-badge');
+  const other = div.querySelector('.d-other-wrap');
+  const len = div.querySelector('.d-len');
+  sel.addEventListener('change', ()=>{
+    const t = currentType(sel);
+    other.classList.toggle('hide', !sel.value.startsWith('ອື່ນໆ'));
+    badge.className = 'doc-badge';
+    if(t){ badge.classList.add(t.toLowerCase()); badge.textContent = 'ປະເພດ ' + t; }
+    else badge.classList.add('hide');
+    if(t==='B' && parseFloat(len.value.replace(',','.')) < 2) len.value='3';
+    if(t==='A' && parseFloat(len.value.replace(',','.')) > 1.5) len.value='1';
+  });
+  // ປຸ່ມ ＋ ຈື່ໄວ້ ໃນລາຍການ: ຊີ້ໃສ່ input ຂ້າງໆ (ຈັດການໂດຍ handler ລວມ)
+  div.querySelector('.rm').addEventListener('click', ()=>{
+    const min = MODE==='batch' ? 2 : 1;
+    if(docItems().length <= min){
+      alert(MODE==='batch' ? 'ໂໝດຮ່າງຫຼາຍສະບັບ ຕ້ອງມີຢ່າງໜ້ອຍ 2 ສະບັບ — ຖ້າຕ້ອງການສະບັບດຽວ ໃຫ້ໃຊ້ໂໝດ “ຮ່າງສະບັບດຽວ”' : 'ຕ້ອງມີຢ່າງໜ້ອຍ 1 ສະບັບ');
+      return;
+    }
+    div.remove(); renumber();
+  });
+  docListEl.appendChild(div);
+  renumber();
+}
+function renumber(){
+  docItems().forEach((it,i)=> it.querySelector('.dnum').textContent = i+1);
+}
+document.getElementById('addDocBtn').addEventListener('click', addDocItem);
+function readDocItems(){
+  return docItems().map((it,i)=>{
+    const sel = it.querySelector('.d-type');
+    let name = sel.value;
+    if(name.startsWith('ອື່ນໆ')){
+      const o = it.querySelector('.d-other').value.trim();
+      if(o) name = o;
+    }
+    const g = c => { const el = it.querySelector(c); return el ? el.value.trim() : ''; };
+    return {
+      idx: i+1, name, type: currentType(sel),
+      ctx: g('.d-ctx'), inname: g('.d-inname'),
+      sender: g('.d-sender'), signer: g('.d-signer'),
+      tone: g('.d-tone'), recv: g('.d-recv'),
+      len: it.querySelector('.d-len').value,
+      note: g('.d-note')
+    };
+  });
+}
+
+/* ═══════════════ ຕົວປະກອບຂໍ້ຄວາມຄຳສັ່ງ ═══════════════ */
+function val(id){ const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function checkedVal(name){ const el = document.querySelector(`input[name=${name}]:checked`); return el ? el.value : ''; }
+function tonesText(){
+  const t = [...document.querySelectorAll('#tones input:checked')].map(c=>c.value);
+  if(val('toneCustom')) t.push(val('toneCustom'));
+  return t.length ? 'ໂທນສຽງການຂຽນ: ' + t.join(', ') + '.\n' : '';
+}
+function emphForbid(){
+  let s = '';
+  if(val('emph')) s += 'ຂໍ້ເນັ້ນໜັກ: ' + val('emph') + '\n';
+  if(val('forbid')) s += 'ຂໍ້ຫ້າມ: ' + val('forbid') + '\n';
+  return s;
+}
+function idxLine(on){
+  return on ? 'ກ່ອນຄັດເລືອກ ຫຼື ຂຽນບ່ອນອີງ ຂໍໃຫ້ກວດສອບ ແລະ ຄົ້ນຫາຈາກລະບົບດັດສະນີນິຕິກຳ Lao_Master_Index.txt ໃນຄັງຄວາມຮູ້ຂອງທ່ານສະເໝີ ເພື່ອອ້າງອີງຊື່ ແລະ ເລກທີນິຕິກຳໃຫ້ຖືກຕ້ອງ. ຖ້າບໍ່ພົບນິຕິກຳທີ່ກ່ຽວຂ້ອງໃນດັດສະນີ ໃຫ້ໃສ່ເປັນ [...ລະບຸເລກທີ/ຊື່ນິຕິກຳ...] ຫ້າມແຕ່ງຂຶ້ນເອງເດັດຂາດ.\n' : '';
+}
+function contextBlock(){
+  let p = '+ ສະຖານະການ ຫຼື ບໍລິບົດ (Context):\n' + val('ctx') + '\n';
+  const meta = [];
+  meta.push('ການຂຽນຄັ້ງນີ້ແມ່ນ' + checkedVal('inname') + '.');
+  if(val('sender')) meta.push('ພາກສ່ວນອອກເອກະສານ: ' + val('sender') + '.');
+  if(val('signer')) meta.push('ຜູ້ລົງລາຍເຊັນ: ' + val('signer') + '.');
+  if(val('receiver')) meta.push('ຜູ້ຮັບ/ເປົ້າໝາຍ: ' + val('receiver') + '.');
+  p += meta.join(' ') + '\n';
+  if(val('lawRef')) p += 'ບ່ອນອີງທີ່ຂໍໃຫ້ອ້າງເຖິງ:\n' + val('lawRef') + '\n';
+  p += idxLine(document.getElementById('singleIdx').checked);
+  return p + '\n';
+}
+function dataBlock(followup){
+  const mode = checkedVal('dataMode');
+  let p = '+ ຂໍ້ມູນອ້າງອີງ (Data/Reference):\n';
+  if(mode==='none'){
+    p += followup
+      ? 'ບໍ່ມີໄຟລ໌ອ້າງອີງໃໝ່ — ໃຫ້ນຳໃຊ້ຂໍ້ມູນ ແລະ ໄຟລ໌ອ້າງອີງເດີມທີ່ມີໃນການສົນທະນານີ້. ຂໍ້ມູນສ່ວນໃດທີ່ຍັງບໍ່ຮູ້ ໃຫ້ໃສ່ເປັນ [...ໃສ່ຂໍ້ມູນ...] ຫ້າມແຕ່ງຂຶ້ນເອງ.\n\n'
+      : 'ບໍ່ມີໄຟລ໌ອ້າງອີງ — ໃຫ້ຮ່າງເນື້ອໃນຈາກຂໍ້ມູນທີ່ໃຫ້ໃນສະຖານະການຂ້າງເທິງເທົ່ານັ້ນ. ຂໍ້ມູນສ່ວນໃດທີ່ຍັງບໍ່ຮູ້ (ເຊັ່ນ: ເລກທີ, ວັນທີ) ໃຫ້ໃສ່ເປັນ [...ໃສ່ຂໍ້ມູນ...] ຫ້າມແຕ່ງຂຶ້ນເອງ.\n\n';
+  }else if(mode==='chat'){
+    p += 'ຂ້າພະເຈົ້າໄດ້ອັບໂຫຼດໄຟລ໌ເອກະສານອ້າງອີງມາພ້ອມກັບຄຳສັ່ງນີ້ແລ້ວ ຂໍໃຫ້ອ່ານທຸກໄຟລ໌ຢ່າງລະອຽດ ແລະ ນຳໃຊ້ເປັນຂໍ້ມູນອ້າງອີງຫຼັກໃນການຮ່າງ. ຫ້າມແຕ່ງຂໍ້ມູນ ຫຼື ຕົວເລກທີ່ບໍ່ມີໃນໄຟລ໌ຂຶ້ນເອງ.\n\n';
+  }else{
+    p += 'ຂ້າພະເຈົ້າໄດ້ອັບໂຫຼດເອກະສານອ້າງອີງໄວ້ໃນ NotebookLM ທີ່ເຊື່ອມຕໍ່ກັບການສົນທະນານີ້ແລ້ວ ຂໍໃຫ້ອ່ານທຸກແຫຼ່ງຢ່າງລະອຽດ ແລະ ນຳໃຊ້ເປັນຂໍ້ມູນອ້າງອີງຫຼັກໃນການຮ່າງ. ຫ້າມແຕ່ງຂໍ້ມູນ ຫຼື ຕົວເລກທີ່ບໍ່ມີໃນແຫຼ່ງຂຶ້ນເອງ.\n\n';
+  }
+  return p;
+}
+function abRuleSingle(t){
+  if(t==='B'){
+    return '\nເນື່ອງຈາກເອກະສານນີ້ມີໂຄງສ້າງຊັບຊ້ອນ ແລະ ຄວາມຍາວຫຼາຍ ຂໍໃຫ້ດຳເນີນການເປັນຂັ້ນຕອນ ດັ່ງນີ້:\n' +
+      '1. ຂັ້ນຕອນທຳອິດ: ໃຫ້ສ້າງໂຄງຮ່າງເນື້ອໃນ (Outline) ພ້ອມຫົວຂໍ້ໃຫຍ່-ນ້ອຍ ສົ່ງມາໃຫ້ຂ້າພະເຈົ້າພິຈາລະນາກ່ອນ. ຢ່າຟ້າວຂຽນເນື້ອໃນເຕັມ.\n' +
+      '2. ຫຼັງຈາກຂ້າພະເຈົ້າເຫັນດີກັບໂຄງຮ່າງແລ້ວ ຈຶ່ງຈະສັ່ງໃຫ້ຂຽນເນື້ອໃນເທື່ອລະພາກສ່ວນ ໂດຍແຕ່ລະຄັ້ງບໍ່ເກີນ 1,5 ໜ້າເຈ້ຍ A4 ເພື່ອບໍ່ໃຫ້ເນື້ອໃນຖືກຕັດທອນ ຫຼື ຫຍໍ້ເກີນໄປ.\n';
+  }
+  return '\nຂໍໃຫ້ສົ່ງເນື້ອໃນເອກະສານໃຫ້ຄົບຖ້ວນສົມບູນໃນຄັ້ງດຽວ ໂດຍບໍ່ຕັດທອນ ຫຼື ຫຍໍ້ເນື້ອໃນສຳຄັນ.\n';
+}
+function sequentialRule(docs){
+  const first = docs[0];
+  let p = '\nວິທີດຳເນີນການ (ສຳຄັນ — ຂໍໃຫ້ປະຕິບັດຕາມຢ່າງເຂັ້ມງວດ):\n';
+  p += '1. ຢ່າຮ່າງທຸກສະບັບໃນຄັ້ງດຽວ. ໃຫ້ເລີ່ມຈາກ ສະບັບທີ 1 (' + (first.name||'...') + ') ກ່ອນ';
+  p += (first.type==='B')
+    ? ' ໂດຍສ້າງໂຄງຮ່າງເນື້ອໃນ (Outline) ຂອງສະບັບນີ້ສົ່ງມາໃຫ້ພິຈາລະນາກ່ອນ ຢ່າຟ້າວຂຽນເນື້ອໃນເຕັມ.\n'
+    : ' ໂດຍສົ່ງເນື້ອໃນສະບັບນີ້ໃຫ້ຄົບຖ້ວນສົມບູນ.\n';
+  p += '2. ຫຼັງຈາກຂ້າພະເຈົ້າກວດ ແລະ ເຫັນດີກັບສະບັບໃດແລ້ວ ຈຶ່ງຄ່ອຍຮ່າງສະບັບຕໍ່ໄປຕາມລຳດັບ.\n';
+  p += '3. ສະບັບໃດທີ່ຍາວກວ່າ 1,5 ໜ້າ A4 ໃຫ້ສ້າງໂຄງຮ່າງກ່ອນ ແລ້ວຂຽນເທື່ອລະພາກສ່ວນ ແຕ່ລະຄັ້ງບໍ່ເກີນ 1,5 ໜ້າ A4 ເພື່ອບໍ່ໃຫ້ເນື້ອໃນຖືກຕັດທອນ.\n';
+  p += '4. ແຕ່ລະສະບັບໃຫ້ຍຶດຖືລາຍລະອຽດສະເພາະຂອງສະບັບນັ້ນ (ຜູ້ອອກ, ຜູ້ເຊັນ, ຜູ້ຮັບ, ໂທນສຽງ) ຢ່າເອົາຂໍ້ມູນຂອງສະບັບອື່ນມາປົນ. ສ່ວນຂໍ້ມູນກາງ (ວັນທີ, ສະຖານທີ, ຕົວເລກ) ໃຫ້ຮັກສາໃຫ້ສອດຄ່ອງກັນທຸກສະບັບ.\n';
+  return p;
+}
+
+/* ---------- ຕົວປະກອບແຕ່ລະໂໝດ ---------- */
+function buildSingle(){
+  const t = currentType(docType);
+  let docName = docType.value;
+  if(docName.startsWith('ອື່ນໆ')){ const o = val('otherName'); if(o) docName = o; }
+  let p = contextBlock() + dataBlock(false);
+  p += '+ ຄຳສັ່ງຫຼັກ (Command/Task):\n';
+  p += 'ຂໍໃຫ້ຮ່າງ ' + (docName || '[...ປະເພດເອກະສານ...]') + ' ຄວາມຍາວປະມານ ' + lengthSel.value + ' ໜ້າເຈ້ຍ A4.\n';
+  p += tonesText();
+  if(document.getElementById('tableNeed').value==='yes') p += 'ຂໍ້ມູນສ່ວນທີ່ເປັນຕົວເລກ ຫຼື ການປຽບທຽບ ໃຫ້ສະແດງເປັນຕາຕະລາງ.\n';
+  p += emphForbid();
+  p += abRuleSingle(t);
+  return { text:p, kind:'single', type:t||'A', docs:[{idx:1,name:docName,type:t}] };
+}
+function docBlockFull(d){
+  let s = `▶ ສະບັບທີ ${d.idx}: ${d.name || '[...ປະເພດເອກະສານ...]'}${d.type ? ' (ປະເພດ '+d.type+')' : ''}\n`;
+  if(d.ctx) s += '- ສະຖານະການສະເພາະສະບັບນີ້: ' + d.ctx + '\n';
+  s += '- ຂຽນໃນນາມ: ' + (d.inname||'ໄດ້ຮັບມອບໝາຍຈາກການຈັດຕັ້ງ') + '\n';
+  const who = [];
+  if(d.sender) who.push('ພາກສ່ວນອອກເອກະສານ: ' + d.sender);
+  if(d.signer) who.push('ຜູ້ລົງລາຍເຊັນ: ' + d.signer);
+  if(d.recv) who.push('ຜູ້ຮັບ/ເປົ້າໝາຍ: ' + d.recv);
+  if(who.length) s += '- ' + who.join(' · ') + '\n';
+  if(d.tone) s += '- ໂທນສຽງ: ' + d.tone + '\n';
+  s += '- ຄວາມຍາວປະມານ ' + d.len + ' ໜ້າ A4\n';
+  if(d.note) s += '- ໝາຍເຫດ: ' + d.note + '\n';
+  return s;
+}
+function buildBatch(){
+  const docs = readDocItems();
+  let p = '+ ສະຖານະການລວມ (Context):\n';
+  p += (val('sharedCtx') ? val('sharedCtx') + '\n' : '');
+  p += `ຂ້າພະເຈົ້າຕ້ອງໄດ້ກະກຽມເອກະສານທີ່ກ່ຽວຂ້ອງກັນທັງໝົດ ${docs.length} ສະບັບ ໂດຍແຕ່ລະສະບັບມີລາຍລະອຽດສະເພາະຂອງໃຜຂອງລາວ ດັ່ງລະບຸໄວ້ໃນຄຳສັ່ງຫຼັກລຸ່ມນີ້.\n`;
+  p += idxLine(document.getElementById('batchIdx').checked);
+  p += '\n' + dataBlock(false);
+  p += '+ ຄຳສັ່ງຫຼັກ (Command/Task):\n';
+  p += `ຂໍໃຫ້ຮ່າງເອກະສານ ຈຳນວນ ${docs.length} ສະບັບ ຕາມລາຍລະອຽດສະເພາະຂອງແຕ່ລະສະບັບ ດັ່ງນີ້:\n\n`;
+  docs.forEach(d=> p += docBlockFull(d) + '\n');
+  const ef = emphForbid();
+  if(ef) p += 'ຂໍ້ກຳນົດລວມທຸກສະບັບ:\n' + ef;
+  p += sequentialRule(docs);
+  return { text:p, kind:'batch', type:docs[0].type||'A', docs };
+}
+function buildFollowup(){
+  const docs = readDocItems();
+  const prev = val('prevDocs');
+  let p = 'ສືບຕໍ່ຈາກການສົນທະນານີ້: ' + (prev||'[...ເອກະສານທີ່ຮ່າງສຳເລັດແລ້ວ...]') + ' ທີ່ທ່ານຮ່າງໃຫ້ ຖືວ່າສຳເລັດສົມບູນແລ້ວ ຂອບໃຈ.\n\n';
+  p += '+ ຄຳສັ່ງຕໍ່ເນື່ອງ:\n';
+  p += `ຂໍໃຫ້ນຳໃຊ້ສະຖານະການ, ຂໍ້ມູນ ແລະ ໄຟລ໌ອ້າງອີງເດີມທັງໝົດໃນການສົນທະນານີ້ ມາຮ່າງເອກະສານເພີ່ມຕື່ມ ຈຳນວນ ${docs.length} ສະບັບ ດັ່ງນີ້:\n`;
+  docs.forEach(d=>{
+    let s = `${d.idx}) ${d.name || '[...ປະເພດເອກະສານ...]'}`;
+    if(d.recv) s += ` — ຜູ້ຮັບ: ${d.recv}`;
+    s += ` — ຄວາມຍາວປະມານ ${d.len} ໜ້າ A4`;
+    if(d.note) s += ` — ໝາຍເຫດ: ${d.note}`;
+    p += s + '\n';
+  });
+  if(val('ctx') || val('sender') || val('signer') || val('receiver') || val('lawRef')){
+    p += '\n+ ຂໍ້ມູນເພີ່ມເຕີມ / ການປ່ຽນແປງ:\n';
+    if(val('ctx')) p += val('ctx') + '\n';
+    const meta = [];
+    if(val('sender')) meta.push('ພາກສ່ວນອອກເອກະສານ: ' + val('sender') + '.');
+    if(val('signer')) meta.push('ຜູ້ລົງລາຍເຊັນ: ' + val('signer') + '.');
+    if(val('receiver')) meta.push('ຜູ້ຮັບ/ເປົ້າໝາຍ: ' + val('receiver') + '.');
+    if(meta.length) p += meta.join(' ') + '\n';
+    if(val('lawRef')) p += 'ບ່ອນອີງທີ່ຂໍໃຫ້ອ້າງເຖິງ:\n' + val('lawRef') + '\n';
+  }
+  p += idxLine(document.getElementById('singleIdx').checked);
+  const dm = checkedVal('dataMode');
+  if(dm!=='none'){
+    p += '\n' + dataBlock(true).replace('+ ຂໍ້ມູນອ້າງອີງ (Data/Reference):','+ ໄຟລ໌ອ້າງອີງໃໝ່ (ເພີ່ມເຕີມ):');
+  }
+  p += '\nຂໍ້ກຳນົດ:\n';
+  p += '1. ຮັກສາຂໍ້ມູນສຳຄັນ (ວັນທີ, ສະຖານທີ, ຊື່ບຸກຄົນ, ຕຳແໜ່ງ, ຕົວເລກ) ໃຫ້ສອດຄ່ອງກັບເອກະສານສະບັບກ່ອນໜ້າທຸກປະການ ນອກຈາກທີ່ໄດ້ແຈ້ງປ່ຽນແປງ.\n';
+  const tn = tonesText();
+  p += tn ? tn.replace('ໂທນສຽງການຂຽນ:','2. ໂທນສຽງການຂຽນ:') : '2. ຮັກສາໂທນສຽງ ແລະ ສຳນວນໃຫ້ຄືສະບັບກ່ອນໜ້າ.\n';
+  const ef = emphForbid(); if(ef) p += ef;
+  if(docs.length > 1){
+    p += sequentialRule(docs).replace('\nວິທີດຳເນີນການ','ວິທີດຳເນີນການ');
+  }else{
+    p += (docs[0].type==='B')
+      ? '3. ເນື່ອງຈາກສະບັບນີ້ມີໂຄງສ້າງຊັບຊ້ອນ ໃຫ້ສ້າງໂຄງຮ່າງ (Outline) ສົ່ງມາໃຫ້ພິຈາລະນາກ່ອນ ແລ້ວຈຶ່ງຂຽນເທື່ອລະພາກສ່ວນ ຄັ້ງລະບໍ່ເກີນ 1,5 ໜ້າ A4.\n'
+      : '3. ຂໍໃຫ້ສົ່ງເນື້ອໃນສະບັບນີ້ຄົບຖ້ວນສົມບູນໃນຄັ້ງດຽວ.\n';
+  }
+  return { text:p, kind:'followup', type:docs[0].type||'A', docs };
+}
+function buildClone(){
+  const m = checkedVal('cloneMode');
+  let p = 'ຂ້າພະເຈົ້າໄດ້ອັບໂຫຼດໄຟລ໌ເອກະສານຕົ້ນສະບັບ ມາພ້ອມກັບຄຳສັ່ງນີ້ແລ້ວ.\n\n+ ຄຳສັ່ງຫຼັກ (Command/Task):\n';
+  if(m==='1'){
+    p += 'ຂໍໃຫ້ໃຊ້ ໂໝດຖອດຕົ້ນແບບ 100% (Verbatim Clone): ກ່າຍເນື້ອໃນເອກະສານນີ້ທຸກຕົວອັກສອນ ໂດຍບໍ່ດັດແປງ, ບໍ່ຫຍໍ້, ບໍ່ຖາມວ່າ "ຕໍ່ບໍ?" — ສົ່ງລວດດຽວຈົນຈົບ.\n';
+  }else if(m==='2'){
+    p += 'ຂໍໃຫ້ໃຊ້ ໂໝດດຶງໂຄງສ້າງ (Structure Only): ຮັກສາ Header, ເລກທີ, ວັນທີ, ຫົວຂໍ້ ແລະ ສ່ວນລາຍເຊັນ ຂອງເອກະສານນີ້ໄວ້ຄົບ ແຕ່ລຶບເນື້ອໃນອອກ ແລ້ວໃສ່ເປັນ [...ໃສ່ເນື້ອໃນ...] ເພື່ອໃຫ້ຂ້າພະເຈົ້ານຳໄປຕື່ມໃໝ່.\n';
+  }else if(m==='3'){
+    p += 'ຂໍໃຫ້ໃຊ້ ໂໝດວິເຄາະ ແລະ ປັບໃຊ້ (Intelligent Analysis): ວິເຄາະຮູບແບບ, ໂຄງສ້າງ ແລະ ສຳນວນຂອງເອກະສານຕົ້ນສະບັບນີ້ ແລ້ວດຳເນີນການຕາມລາຍລະອຽດລຸ່ມນີ້ ໂດຍຮັກສາຮູບແບບ ແລະ ສຳນວນເດີມໄວ້.\n';
+  }else{
+    const src = val('srcPages') || '[...ໜ້າ...]';
+    const tgt = val('tgtPages') || '[...ໜ້າ...]';
+    const dir = (parseFloat(val('tgtPages'))||0) > (parseFloat(val('srcPages'))||0) ? 'ຂະຫຍາຍ' : 'ຫຍໍ້';
+    p += `ຂໍໃຫ້${dir}ເນື້ອໃນເອກະສານຕົ້ນສະບັບນີ້ (ຄວາມຍາວປະມານ ${src} ໜ້າ A4) ໃຫ້ໄດ້ຄວາມຍາວສຸດທ້າຍ ປະມານ ${tgt} ໜ້າເຈ້ຍ A4 (ໝາຍເຖິງ ${tgt} ໜ້າເຕັມ ບໍ່ແມ່ນ ${tgt} ວັກ ຫຼື ${tgt} ຫຍໍ້ໜ້າ).\n`;
+    p += 'ສິ່ງທີ່ຕ້ອງຮັກສາໄວ້ຄົບຖ້ວນ 100%: ຕົວເລກ, ສະຖິຕິ, ຊື່ບຸກຄົນ/ພາກສ່ວນ, ວັນທີ ແລະ ບ່ອນອີງທັງໝົດ' + (val('keepList') ? ' ພ້ອມທັງ: ' + val('keepList') : '') + '\n';
+    p += '\nວິທີດຳເນີນການ (ສຳຄັນ — ເພື່ອປ້ອງກັນບໍ່ໃຫ້ເນື້ອໃນສັ້ນ ຫຼື ຍາວກວ່າເປົ້າໝາຍ):\n';
+    p += `1. ຂັ້ນທຳອິດ ຢ່າຟ້າວຂຽນເນື້ອໃນ: ໃຫ້ວິເຄາະຕົ້ນສະບັບ ແລ້ວສ້າງ "ໂຄງຮ່າງສະບັບໃໝ່" ພ້ອມແບ່ງງົບຄວາມຍາວແຕ່ລະພາກ (ເຊັ່ນ: ພາກ I = 1 ໜ້າ, ພາກ II = 1,5 ໜ້າ...) ໂດຍລວມກັນທັງໝົດໃຫ້ໄດ້ ${tgt} ໜ້າ ສົ່ງມາໃຫ້ຂ້າພະເຈົ້າພິຈາລະນາກ່ອນ.\n`;
+    p += '2. ຫຼັງຈາກຂ້າພະເຈົ້າເຫັນດີກັບໂຄງຮ່າງ ແລະ ງົບຄວາມຍາວແລ້ວ ຈຶ່ງຂຽນເນື້ອໃນເທື່ອລະພາກ ຕາມງົບຄວາມຍາວທີ່ກຳນົດ ແຕ່ລະຄັ້ງສົ່ງບໍ່ເກີນ 1,5 ໜ້າ A4.\n';
+    p += '3. ຫ້າມຫຍໍ້ເກີນເປົ້າ: ຖ້າພາກໃດຂຽນອອກມາສັ້ນກວ່າງົບຄວາມຍາວທີ່ກຳນົດ ໃຫ້ດຶງລາຍລະອຽດຈາກຕົ້ນສະບັບມາເພີ່ມຄືນຈົນຄົບຕາມງົບ.\n';
+    p += '4. ຫ້າມຕັດຂໍ້ມູນຕົວເລກ ຫຼື ບ່ອນອີງສຳຄັນອອກ ໂດຍບໍ່ໄດ້ຮັບອະນຸຍາດຈາກຂ້າພະເຈົ້າ.\n';
+    if(val('cloneDetail')) p += '\n+ ການປັບປຸງເພີ່ມເຕີມທີ່ຕ້ອງການ:\n' + val('cloneDetail') + '\n';
+    const ef0 = emphForbid(); if(ef0) p += '\n' + ef0;
+    return { text:p, kind:'condense', type:'B', docs:[] };
+  }
+  if(val('cloneDetail')){
+    p += '\n+ ລາຍລະອຽດການປ່ຽນແປງ / ເນື້ອໃນໃໝ່:\n' + val('cloneDetail') + '\n';
+  }
+  const ef = emphForbid(); if(ef) p += '\n' + ef;
+  p += '\nຂໍ້ກຳນົດ: ຂໍ້ມູນສ່ວນໃດທີ່ບໍ່ໄດ້ແຈ້ງໃຫ້ປ່ຽນ ໃຫ້ຮັກສາໄວ້ຕາມຕົ້ນສະບັບ. ຂໍ້ມູນໃໝ່ສ່ວນໃດທີ່ຍັງບໍ່ຮູ້ ໃຫ້ໃສ່ [...ໃສ່ຂໍ້ມູນ...] ຫ້າມແຕ່ງຂຶ້ນເອງ.\n';
+  return { text:p, kind:'clone', type:'A', docs:[] };
+}
+function buildInterview(){
+  const info = ivInfo();
+  const t = info ? info.t : 'A';
+  let name = ivType.value;
+  if(name==='ອື່ນໆ'){ const o = val('ivOther'); if(o) name = o; }
+  const sectorLabel = IV_DB[ivSector()].label;
+  const recvStyle = checkedVal('ivRecvStyle');
+  const attach = checkedVal('ivAttach');
+  const miss = 'ບໍ່ໄດ້ລະບຸ — ຖ້າຈຳເປັນຕໍ່ເນື້ອໃນ ໃຫ້ຖາມຂ້າພະເຈົ້າກ່ອນ ຫ້າມແຕ່ງຂຶ້ນເອງ';
+
+  let p = `ຂໍໃຫ້ຮ່າງ ${name || '[...ປະເພດເອກະສານ...]'} (ເອກະສານ${sectorLabel}) ໂດຍອີງໃສ່ຂໍ້ມູນທີ່ຂ້າພະເຈົ້າຕອບສຳພາດລຸ່ມນີ້:\n\n`;
+  p += '📋 ຂໍ້ມູນທີ່ຈຳເປັນ:\n';
+  p += `1. ປະເພດເອກະສານ & ຈຸດປະສົງ: ${name || '[...]'} — ${val('ivPurpose') || '[...ຈຸດປະສົງ...]'}\n`;
+  p += '2. ພາກສ່ວນອອກເອກະສານ: ' + (val('ivSender') || miss);
+  if(val('ivSigner')) p += ' — ຜູ້ລົງລາຍເຊັນ: ' + val('ivSigner');
+  p += '\n';
+  p += '3. ຜູ້ຮັບ/ເປົ້າໝາຍ: ' + (val('ivRecv') || miss);
+  if(recvStyle==='v') p += ' (ຫຼາຍພາກສ່ວນ — ຈັດລາຍຊື່ຜູ້ຮັບແບບລວງຕັ້ງ)';
+  if(recvStyle==='h') p += ' (ຫຼາຍພາກສ່ວນ — ຈັດລາຍຊື່ຜູ້ຮັບແບບລວງນອນ)';
+  p += '\n';
+  p += '4. ບ່ອນອີງ: ' + (val('ivRef') ? '\n' + val('ivRef') : miss) + '\n';
+  if(document.getElementById('ivIdx').checked){
+    p += '   ' + idxLine(true).replace('\n','') + ' ພ້ອມທັງຄົ້ນຫານິຕິກຳທີ່ເໝາະສົມເພີ່ມເຕີມ ແລ້ວສະເໜີໃຫ້ຂ້າພະເຈົ້າພິຈາລະນາ.\n';
+  }
+  p += '5. ເນື້ອໃນລະອຽດ:\n' + (val('ivDetail') || '[...ເນື້ອໃນລະອຽດ...]') + '\n';
+  if(attach==='none'){
+    p += '6. ເອກະສານຄັດຕິດ/ໄຟລ໌ອ້າງອີງ: ບໍ່ມີ\n';
+  }else if(attach==='chat'){
+    p += '6. ເອກະສານຄັດຕິດ/ໄຟລ໌ອ້າງອີງ: ຂ້າພະເຈົ້າໄດ້ອັບໂຫຼດໄຟລ໌ມາພ້ອມກັບຄຳສັ່ງນີ້ແລ້ວ ຂໍໃຫ້ອ່ານທຸກໄຟລ໌ຢ່າງລະອຽດ ແລະ ນຳໃຊ້ອ້າງອີງປະກອບການຮ່າງ.\n';
+  }else{
+    p += '6. ເອກະສານຄັດຕິດ/ໄຟລ໌ອ້າງອີງ: ຂ້າພະເຈົ້າໄດ້ອັບໂຫຼດໄວ້ໃນ NotebookLM ທີ່ເຊື່ອມຕໍ່ກັບການສົນທະນານີ້ ຂໍໃຫ້ອ່ານທຸກແຫຼ່ງ ແລະ ນຳໃຊ້ອ້າງອີງປະກອບການຮ່າງ.\n';
+  }
+  p += '\n+ ຄຳສັ່ງຫຼັກ (Command/Task):\n';
+  p += `ຄວາມຍາວປະມານ ${ivLen.value} ໜ້າເຈ້ຍ A4.\n`;
+  p += tonesText();
+  p += emphForbid();
+  p += 'ຖ້າຂໍ້ມູນຂໍ້ໃດຍັງບໍ່ພຽງພໍຕໍ່ການຮ່າງ ໃຫ້ຖາມຂ້າພະເຈົ້າກ່ອນ ຫ້າມແຕ່ງຂໍ້ມູນຂຶ້ນເອງ.\n';
+  p += abRuleSingle(t);
+  return { text:p, kind:'interview', type:t, docs:[{idx:1,name,type:t}] };
+}
+
+/* ═══════════════ ຄັງຄຳສັ່ງຕໍ່ເນື່ອງ ═══════════════ */
+const P_LIB = {
+  approveOutline: 'ຂ້າພະເຈົ້າເຫັນດີກັບໂຄງຮ່າງແລ້ວ. ຂໍໃຫ້ເລີ່ມຂຽນເນື້ອໃນ ພາກທີ 1 ຢ່າງລະອຽດ ຄວາມຍາວບໍ່ເກີນ 1,5 ໜ້າເຈ້ຍ A4. ຂຽນສະເພາະພາກນີ້ເທົ່ານັ້ນ.',
+  approveBudget: 'ຂ້າພະເຈົ້າເຫັນດີກັບໂຄງຮ່າງ ແລະ ງົບຄວາມຍາວແຕ່ລະພາກແລ້ວ. ຂໍໃຫ້ເລີ່ມຂຽນ ພາກທີ 1 ຕາມງົບຄວາມຍາວທີ່ກຳນົດ ໂດຍຮັກສາຕົວເລກ ແລະ ບ່ອນອີງຄົບຖ້ວນ. ຂຽນສະເພາະພາກນີ້ເທົ່ານັ້ນ.',
+  nextSection: 'ດີແລ້ວ. ຕໍ່ໄປຂໍໃຫ້ຂຽນເນື້ອໃນ ພາກທີ [...ໃສ່ເລກພາກ...] ຕໍ່ ໂດຍຮັກສານໍ້າສຽງ ແລະ ຄວາມຕໍ່ເນື່ອງຈາກພາກກ່ອນໜ້າ ຄວາມຍາວບໍ່ເກີນ 1,5 ໜ້າເຈ້ຍ A4.',
+  fixOutline: 'ຂໍໃຫ້ປັບປຸງໂຄງຮ່າງ ດັ່ງນີ້: [...ລະບຸຈຸດທີ່ຕ້ອງການປັບ...]',
+  fixPart: 'ຂໍໃຫ້ປັບປຸງ [...ລະບຸຂໍ້/ພາກ...] ດັ່ງນີ້: [...ລະບຸສິ່ງທີ່ຕ້ອງການ...] ສ່ວນອື່ນໃຫ້ຮັກສາໄວ້ຄືເດີມ.',
+  nextDoc: 'ສະບັບທີ [...ໃສ່ເລກ...] ພໍໃຈແລ້ວ ຖືວ່າສຳເລັດ. ຂໍໃຫ້ຮ່າງ ສະບັບຕໍ່ໄປ ຕາມລາຍລະອຽດສະເພາະທີ່ແຈ້ງໄວ້ ໂດຍຮັກສາຂໍ້ມູນກາງ (ວັນທີ, ຊື່, ຕົວເລກ) ໃຫ້ສອດຄ່ອງກັນ.',
+  tooShort: 'ເນື້ອໃນທີ່ສົ່ງມາສັ້ນກວ່າງົບຄວາມຍາວທີ່ຕົກລົງກັນ. ຂໍໃຫ້ຂຽນພາກນີ້ຄືນໃໝ່ ໂດຍດຶງລາຍລະອຽດ ແລະ ຕົວເລກຈາກຕົ້ນສະບັບມາເພີ່ມ ຈົນຄົບຕາມງົບຄວາມຍາວ [...ໃສ່ຈຳນວນ...] ໜ້າ A4.',
+  canvas: 'ຂ້ອຍຕ້ອງການໃຫ້ເຈົ້າສະແດງຂໍ້ມູນໃນໂໝດເຄື່ອງມື Canvas'
+};
+function mini(key){
+  const t = P_LIB[key];
+  return `<div class="mini-prompt"><code>${t}</code><button class="mini-copy" data-t="${esc(t)}">ກັອບປີ້</button></div>`;
+}
+function nextStepsHTML(r){
+  const finish = '<li>ພໍໃຈແລ້ວ ກັອບປີ້ເນື້ອໃນໄປຈັດໜ້າໃນ MS Word ຕາມ Template, ບັນທຶກເປັນ PDF ແລະ <b>ກວດສອບຄວາມຖືກຕ້ອງ (Fact-checking) ດ້ວຍຕົນເອງທຸກຄັ້ງ</b>.</li>';
+  if(r.kind==='single' || r.kind==='interview'){
+    if(r.type==='B'){
+      return '<h3>🧭 ຂັ້ນຕອນຕໍ່ໄປ (ເອກະສານປະເພດ B — ສັ່ງເທື່ອລະພາກ)</h3><ol>'+
+        '<li>ວາງຄຳສັ່ງໃສ່ຊ່ອງຄຳສັ່ງຂອງໂມເດວ (ອັບໂຫຼດໄຟລ໌ພ້ອມ ຖ້າມີ) — AI ຈະສົ່ງ<b>ໂຄງຮ່າງ</b>ມາກ່ອນ.</li>'+
+        '<li>ຍັງບໍ່ມັກໂຄງຮ່າງ:'+mini('fixOutline')+'</li>'+
+        '<li>ພໍໃຈໂຄງຮ່າງແລ້ວ:'+mini('approveOutline')+'</li>'+
+        '<li>ສັ່ງພາກຕໍ່ໄປຈົນຈົບ:'+mini('nextSection')+'</li>'+finish+'</ol>';
+    }
+    return '<h3>🧭 ຂັ້ນຕອນຕໍ່ໄປ</h3><ol>'+
+      '<li>ວາງຄຳສັ່ງໃສ່ຊ່ອງຄຳສັ່ງຂອງໂມເດວ (ອັບໂຫຼດໄຟລ໌ພ້ອມ ຖ້າມີ) ແລ້ວກົດສົ່ງ.</li>'+
+      '<li>ຢາກແກ້ຈຸດໃດ:'+mini('fixPart')+'</li>'+finish+'</ol>';
+  }
+  if(r.kind==='batch'){
+    return '<h3>🧭 ຂັ້ນຕອນຕໍ່ໄປ (ຮ່າງຫຼາຍສະບັບ '+r.docs.length+' ສະບັບ — ຮ່າງເທື່ອລະສະບັບ)</h3><ol>'+
+      '<li>ວາງຄຳສັ່ງໃສ່ຊ່ອງຄຳສັ່ງຂອງໂມເດວ (ອັບໂຫຼດໄຟລ໌ພ້ອມ ຖ້າມີ) — AI ຈະເລີ່ມຈາກ<b>ສະບັບທີ 1</b> ກ່ອນ.</li>'+
+      '<li>ຢາກແກ້ຈຸດໃດໃນສະບັບປັດຈຸບັນ:'+mini('fixPart')+'</li>'+
+      '<li>ສະບັບປັດຈຸບັນພໍໃຈແລ້ວ ສັ່ງສະບັບຕໍ່ໄປ:'+mini('nextDoc')+'</li>'+
+      '<li>ສະບັບໃດເປັນປະເພດ B: AI ຈະສົ່ງໂຄງຮ່າງກ່ອນ — ເຫັນດີແລ້ວໃຊ້:'+mini('approveOutline')+'</li>'+finish+'</ol>';
+  }
+  if(r.kind==='followup'){
+    return '<h3>🧭 ຂັ້ນຕອນຕໍ່ໄປ (ຄຳສັ່ງຕໍ່ເນື່ອງ)</h3><ol>'+
+      '<li><b>ສຳຄັນ:</b> ວາງຄຳສັ່ງນີ້ໃສ່<b>ການສົນທະນາເດີມ</b> (Chat ເກົ່າ) ທີ່ຮ່າງເອກະສານສະບັບກ່ອນ — ຢ່າເປີດ Chat ໃໝ່ ເພາະ AI ຈະບໍ່ເຫັນຂໍ້ມູນເດີມ.</li>'+
+      '<li>ຢາກແກ້ຈຸດໃດ:'+mini('fixPart')+'</li>'+
+      (r.docs.length>1 ? '<li>ສະບັບປັດຈຸບັນພໍໃຈແລ້ວ ສັ່ງສະບັບຕໍ່ໄປ:'+mini('nextDoc')+'</li>' : '')+
+      finish+'</ol>';
+  }
+  if(r.kind==='condense'){
+    return '<h3>🧭 ຂັ້ນຕອນຕໍ່ໄປ (ຫຍໍ້ / ຂະຫຍາຍເນື້ອໃນ)</h3><ol>'+
+      '<li><b>ສຳຄັນ:</b> ວາງຄຳສັ່ງນີ້ໃສ່ຊ່ອງຄຳສັ່ງ <b>ພ້ອມກັບອັບໂຫຼດໄຟລ໌ຕົ້ນສະບັບ</b> ໃນຄັ້ງດຽວກັນ — AI ຈະສົ່ງ<b>ໂຄງຮ່າງ + ງົບຄວາມຍາວແຕ່ລະພາກ</b>ມາໃຫ້ພິຈາລະນາກ່ອນ (ນີ້ຄືກົນໄກປ້ອງກັນບໍ່ໃຫ້ AI ຫຍໍ້ 50 ໜ້າ ເຫຼືອ 2 ໜ້າ).</li>'+
+      '<li>ພໍໃຈໂຄງຮ່າງ ແລະ ງົບຄວາມຍາວແລ້ວ:'+mini('approveBudget')+'</li>'+
+      '<li>ສັ່ງພາກຕໍ່ໄປຈົນຈົບ:'+mini('nextSection')+'</li>'+
+      '<li>ຖ້າພາກໃດສັ້ນເກີນໄປ ໃຊ້ຄຳສັ່ງນີ້ບັງຄັບໃຫ້ຂຽນຄືນ:'+mini('tooShort')+'</li>'+finish+'</ol>';
+  }
+  return '<h3>🧭 ຂັ້ນຕອນຕໍ່ໄປ (ຖອດແບບ / ກວດແກ້)</h3><ol>'+
+    '<li><b>ສຳຄັນ:</b> ວາງຄຳສັ່ງນີ້ໃສ່ຊ່ອງຄຳສັ່ງ <b>ພ້ອມກັບອັບໂຫຼດໄຟລ໌ຕົ້ນສະບັບ</b> ໃນຄັ້ງດຽວກັນ ແລ້ວກົດສົ່ງ — ບໍ່ຕ້ອງພິມຊື່ໄຟລ໌ ໂມເດວຈະອ່ານເອງ.</li>'+
+    '<li>ໄຟລ໌ຕ້ອງອ່ານແຈ້ງດີ (ບໍ່ມົວ, ບໍ່ຂາດໜ້າ) ເພື່ອໃຫ້ AI ຖອດແບບໄດ້ຄົບ.</li>'+
+    '<li>ຢາກແກ້ຈຸດໃດເພີ່ມ:'+mini('fixPart')+'</li>'+
+    '<li>ຢາກແກ້ໄຂຮ່ວມກັບ AI ແບບສະດວກ ໃຫ້ເປີດໂໝດ Canvas:'+mini('canvas')+'</li>'+finish+'</ol>';
+}
+
+/* ═══════════════ ຄັງຕົວຢ່າງຄຳສັ່ງ ═══════════════ */
+const EX_DB = [
+  {icon:'🧠', title:'ຫຼັກຄິດພື້ນຖານ: ຢ່າສັ່ງ AI ຄືຄົ້ນຫາ Google', items:[
+    {t:'❌ ແບບຜິດ vs ✅ ແບບຖືກ', d:'AI ບໍ່ແມ່ນເຄື່ອງຄົ້ນຫາ — ມັນຕ້ອງການ "ຄຳກຳມະ" ແລະ ລາຍລະອຽດ ຈຶ່ງຈະຮູ້ວ່າຕ້ອງເຮັດຫຍັງ. ປຽບທຽບ:', p:'❌ ແບບຄົ້ນຫາ Google: "ຄຳກ່າວເປີດກອງປະຊຸມ"\n\n✅ ແບບສັ່ງການ AI: ຈົ່ງຮ່າງ ຄຳກ່າວເປີດກອງປະຊຸມສຳມະນາ ຫົວຂໍ້ "ການນຳໃຊ້ເທັກໂນໂລຢີເຂົ້າໃນວຽກງານ" ສຳລັບທ່ານປະທານກອງປະຊຸມເປັນຜູ້ກ່າວ ໂດຍເນັ້ນໃສ່ຄວາມສຳຄັນຂອງການປັບຕົວເຂົ້າກັບຍຸກດິຈິຕອນ ແລະ ກຳນົດຄວາມຍາວໃຫ້ອ່ານຈົບພາຍໃນ 3 ນາທີ.'},
+    {t:'ກົດເຫຼັກ: 1 ປ່ອງຢ້ຽມສົນທະນາ = 1 ຫົວຂໍ້ວຽກ', d:'AI ຈື່ທຸກຢ່າງໃນແຊັດນັ້ນ — ຖ້າປົນຫຼາຍວຽກໃນແຊັດດຽວ ຄຳຕອບຈະມົ້ວ ແລະ ສິ້ນເປືອງ Token. ວຽກໃໝ່ = ເປີດແຊັດໃໝ່ສະເໝີ. ສ່ວນການສັ່ງແກ້ໄຂວຽກເດີມ = ຢູ່ແຊັດເດີມ.', p:''}
+  ]},
+  {icon:'🏛', title:'ຕົວຢ່າງຄົບ 3 ອົງປະກອບ — 4 ກໍລະນີສຶກສາ', items:[
+    {t:'1) ພາກລັດ: ໜັງສືສະເໜີຂໍອະນຸມັດງົບປະມານ', d:'ສັງເກດວິທີເລົ່າບໍລິບົດ + ແຈ້ງໄຟລ໌ + ບອກຮູບແບບຜົນຮັບ:', p:'+ ສະຖານະການ (Context): ພະແນກຂອງພວກເຮົາກຳລັງຈະຈັດຊຸດອົບຮົມກ່ຽວກັບກົດໝາຍອາກອນມູນຄ່າເພີ່ມສະບັບໃໝ່ ໃຫ້ແກ່ພະນັກງານຂັ້ນເມືອງໃນທ້າຍເດືອນນີ້ ເຊິ່ງເປັນວຽກຮີບດ່ວນ. ຕ້ອງການສະເໜີຂໍອະນຸມັດງົບປະມານຈາກຂັ້ນເທິງ.\n\n+ ຂໍ້ມູນ (Data): ຂ້າພະເຈົ້າໄດ້ແນບໄຟລ໌ແຜນວຽກ ແລະ ຕາຕະລາງຄາດຄະເນລາຍຈ່າຍມາພ້ອມນີ້.\n\n+ ຄຳສັ່ງ (Command): ຈາກຂໍ້ມູນດັ່ງກ່າວ ຈົ່ງຮ່າງ "ໜັງສືສະເໜີ" ເຖິງທ່ານລັດຖະມົນຕີ ໃນຮູບແບບໜັງສືທາງການຂອງລັດ ແບ່ງເປັນ 3 ພາກສ່ວນຄື: 1. ຈຸດປະສົງ, 2. ຜົນປະໂຫຍດທີ່ຈະໄດ້ຮັບ, 3. ຍອດລວມງົບປະມານທີ່ສະເໜີຂໍ. ໃຊ້ພາສາທີ່ໜັກແໜ້ນ ມີເຫດຜົນ ຄວາມຍາວບໍ່ເກີນ 1 ໜ້າເຈ້ຍ.'},
+    {t:'2) ທຸລະກິດ: ແຈ້ງການພາຍໃນບໍລິສັດ', d:'', p:'+ ສະຖານະການ: ບໍລິສັດຂອງພວກເຮົາຈະມີການປັບປຸງລະບົບເຊີບເວີພາຍໃນອາທິດໜ້າ ເຊິ່ງຈະເຮັດໃຫ້ພະນັກງານທຸກຄົນບໍ່ສາມາດເຂົ້າໃຊ້ລະບົບອິນເຕີເນັດພາຍໃນອົງກອນໄດ້ຊົ່ວຄາວ. ຕ້ອງການແຈ້ງໃຫ້ພະນັກງານຊາບລ່ວງໜ້າ.\n\n+ ຂໍ້ມູນ: ໃຫ້ອີງໃສ່ກຳນົດເວລາ ແລະ ລາຍລະອຽດການປິດປັບປຸງໃນຮູບພາບທີ່ແນບມານີ້ເທົ່ານັ້ນ.\n\n+ ຄຳສັ່ງ: ຈົ່ງຮ່າງ "ແຈ້ງການພາຍໃນ" ເຖິງພະນັກງານທຸກຄົນ ໂດຍເນັ້ນພາສາສຸພາບ ອ່ານເຂົ້າໃຈງ່າຍ ມີການສະແດງຄວາມຂໍໂທດຕໍ່ຄວາມບໍ່ສະດວກ. ວັນເວລາທີ່ລະບົບຈະປິດ-ເປີດ ໃຫ້ຈັດລຽງເປັນຂໍ້ຍ່ອຍ ພ້ອມລະບຸຊ່ອງທາງຕິດຕໍ່ສຸກເສີນໄວ້ຕອນທ້າຍ.'},
+    {t:'3) ວິຊາການ: ສັງລວມບົດຄົ້ນຄວ້າ (Literature Review)', d:'', p:'+ ສະຖານະການ: ຂ້າພະເຈົ້າກຳລັງຂຽນບົດວິທະຍານິພົນປະລິນຍາໂທ ພາກທີ 2 (ການທົບທວນວັນນະກຳ) ໃນຫົວຂໍ້: ຜົນກະທົບຂອງການຄ້າເອເລັກໂຕຣນິກຕໍ່ການຂະຫຍາຍຕົວຂອງທຸລະກິດຂະໜາດນ້ອຍ.\n\n+ ຂໍ້ມູນ: ຂ້າພະເຈົ້າໄດ້ແນບໄຟລ໌ບົດຄົ້ນຄວ້າອ້າງອີງມາໃຫ້ 3 ບົດ. ໃຫ້ໃຊ້ສະເພາະຂໍ້ມູນໃນ 3 ບົດນີ້ເທົ່ານັ້ນ.\n\n+ ຄຳສັ່ງ: ຈົ່ງສັງລວມ ແລະ ປຽບທຽບຜົນການຄົ້ນຄວ້າຂອງທັງ 3 ບົດ ໃນຮູບແບບພາສາວິຊາການຂັ້ນສູງ ແບ່ງເນື້ອໃນເປັນຫົວຂໍ້ຍ່ອຍຕາມປະເດັນທີ່ຄົ້ນພົບ ແລະ ຕອນທ້າຍໃຫ້ສະຫຼຸບ "ຈຸດຄືກັນ ແລະ ຈຸດຕ່າງກັນ" ຂອງທັງ 3 ບົດ ອອກມາເປັນຕາຕະລາງ.'},
+    {t:'4) ວຽກກວດກາ: ບົດສະຫຼຸບລາຍງານສຳລັບຜູ້ບໍລິຫານ', d:'', p:'+ ສະຖານະການ: ຂ້າພະເຈົ້າກຳລັງຮັບຜິດຊອບສະຫຼຸບລາຍງານຜົນການລົງກວດກາໂຮງງານອຸດສາຫະກຳໃນເຂດຕົວເມືອງ ເຊິ່ງພົບບັນຫາການປ່ອຍນ້ຳເສຍລົງສູ່ແຫຼ່ງນ້ຳທຳມະຊາດ ເປັນເລື່ອງຮີບດ່ວນທີ່ຕ້ອງລາຍງານຂັ້ນເທິງ.\n\n+ ຂໍ້ມູນ: ຂ້າພະເຈົ້າໄດ້ແນບໄຟລ໌ບົດບັນທຶກມາພ້ອມນີ້ ຂໍໃຫ້ອີງໃສ່ຂໍ້ມູນໃນໄຟລ໌ນີ້ເທົ່ານັ້ນ ຫ້າມແຕ່ງຂໍ້ມູນຂຶ້ນເອງ.\n\n+ ຄຳສັ່ງ: ຈົ່ງຮ່າງ "ບົດລາຍງານສະຫຼຸບຫຍໍ້ສຳລັບຜູ້ບໍລິຫານ" ໂຄງສ້າງ 4 ຂໍ້: 1. ສະພາບລວມ, 2. ບັນຫາທີ່ພົບເຫັນ, 3. ມາດຕະການທີ່ໄດ້ປະຕິບັດແລ້ວ, 4. ຂໍ້ສະເໜີແນະ. ພາສາລາວທາງການລະດັບວິຊາການ ກະຊັບ ຄວາມຍາວບໍ່ເກີນ 2 ໜ້າເຈ້ຍ.'}
+  ]},
+  {icon:'📌', title:'ແມ່ພິມພ້ອມໃຊ້ (Ready-to-use Templates)', items:[
+    {t:'ແມ່ພິມ 1: ບົດບັນທຶກກອງປະຊຸມ', d:'ຕື່ມຂໍ້ມູນໃສ່ [ວົງເລັບ] ແລ້ວໃຊ້ໄດ້ເລີຍ:', p:'+ ສະຖານະການ: ກອງປະຊຸມ [ໃສ່ຊື່ກອງປະຊຸມ] ໄດ້ຈັດຂຶ້ນໃນວັນທີ [ໃສ່ວັນທີ] ພາຍໃຕ້ການເປັນປະທານຂອງ [ໃສ່ຊື່ປະທານ]. ຂ້າພະເຈົ້າໄດ້ອັບໂຫຼດຈຸດບັນທຶກຫຍໍ້ (ຫຼື ໄຟລ໌ສຽງຖອດຄວາມ) ມາພ້ອມນີ້.\n\n+ ຄຳສັ່ງ: ຈົ່ງຮ່າງ "ບົດບັນທຶກກອງປະຊຸມ" ຢ່າງເປັນທາງການ ໂຄງສ້າງ: 1. ຈຸດປະສົງ, 2. ວາລະການດຳເນີນ, 3. ເນື້ອໃນການປະກອບຄຳເຫັນ (ສະຫຼຸບແຕ່ໃຈຄວາມສຳຄັນ), 4. ທິດທາງການຕົກລົງເຫັນດີ (Action items). ໃຊ້ພາສາທາງການລະດັບສູງ ຈັດໜ້າເປັນລະບຽບ.'},
+    {t:'ແມ່ພິມ 2: ໜັງສືສະເໜີທາງການ', d:'', p:'+ ສະຖານະການ: ໜ່ວຍງານ [ໃສ່ຊື່ພະແນກ/ໜ່ວຍງານ] ມີຄວາມຈຳເປັນຕ້ອງ [ໃສ່ເຫດຜົນສັ້ນໆ] ຈຶ່ງຕ້ອງການສະເໜີຫາ [ໃສ່ພາກສ່ວນຜູ້ຮັບ] ເພື່ອອະນຸມັດ [ໃສ່ສິ່ງທີ່ຂໍ].\n\n+ ຄຳສັ່ງ: ຈົ່ງຮ່າງ "ໜັງສືສະເໜີ" ສະບັບນີ້ໃຫ້ສົມບູນ ຕາມມາດຕະຖານໜັງສືທາງການຂອງລັດ ມີພາກສະເໜີເຫດຜົນ, ພາກເນື້ອໃນຂໍ້ສະເໜີ ແລະ ພາກສະຫຼຸບຄວາມຫວັງ. ພາສາໜັກແໜ້ນ ມີເຫດຜົນ ຄວາມຍາວບໍ່ເກີນ 1 ໜ້າເຈ້ຍ.'},
+    {t:'ແມ່ພິມ 3: ສະຫຼຸບເອກະສານຍາວ ໃຫ້ອ່ານໄວ', d:'', p:'+ ສະຖານະການ & ຂໍ້ມູນ: ຂ້ອຍກຳລັງສຶກສາເອກະສານ [ໃສ່ປະເພດ ເຊັ່ນ: ກົດໝາຍໃໝ່ / ບົດລາຍງານ] ທີ່ຂ້ອຍໄດ້ອັບໂຫຼດມານີ້ ແຕ່ມັນຍາວເກີນໄປ ແລະ ຂ້ອຍມີເວລາດ່ວນ.\n\n+ ຄຳສັ່ງ: ຈົ່ງວິເຄາະ ແລະ ສັງລວມເນື້ອໃນສຳຄັນທີ່ສຸດ ນຳສະເໜີ 2 ພາກ: ພາກທີ 1 ສະຫຼຸບລວມ (Executive Summary) 1 ຫຍໍ້ໜ້າ. ພາກທີ 2 ແຍກ "5 ປະເດັນຫຼັກສຳຄັນທີ່ສຸດ" ອອກເປັນຂໍ້ໆ ໃຫ້ອ່ານເຂົ້າໃຈພາບລວມພາຍໃນ 3 ນາທີ.'}
+  ]},
+  {icon:'📚', title:'ເອກະສານຍາວ (ປະເພດ B): ເຕັກນິກ "ແບ່ງແຍກ ແລະ ປົກຄອງ"', items:[
+    {t:'ຮອບ 1 — ສັ່ງສ້າງໂຄງຮ່າງກ່ອນ', d:'ຕົວຢ່າງ: ບົດສະເໜີໂຄງການ 10 ໜ້າ — ຢ່າສັ່ງຂຽນທັງໝົດບາດດຽວ:', p:'+ ສະຖານະການ & ຂໍ້ມູນ: ຂ້ອຍຕ້ອງການຮ່າງບົດສະເໜີໂຄງການ "ສົ່ງເສີມການອ່ານສຳລັບເດັກນ້ອຍຊົນນະບົດ" ເພື່ອສະເໜີຂໍທຶນຈາກອົງການຈັດຕັ້ງສາກົນ. ຂ້ອຍໄດ້ອັບໂຫຼດໄຟລ໌ຂໍ້ມູນເປົ້າໝາຍ, ສະຖານທີ ແລະ ງົບປະມານລວມມາໃຫ້ແລ້ວ.\n\n+ ຄຳສັ່ງ: ໃນເບື້ອງຕົ້ນນີ້ ຍັງບໍ່ຕ້ອງຂຽນເນື້ອໃນລາຍລະອຽດເທື່ອ! ຈົ່ງວິເຄາະຂໍ້ມູນ ແລ້ວສ້າງ "ໂຄງຮ່າງຂອງບົດໂຄງການ (Project Outline)" ທີ່ໄດ້ມາດຕະຖານສາກົນມານຳສະເໜີຂ້ອຍກ່ອນ ແບ່ງເປັນຫົວຂໍ້ໃຫຍ່ (I, II, III...) ແລະ ຫົວຂໍ້ຍ່ອຍຢ່າງຊັດເຈນ.'},
+    {t:'ຮອບ 2 — ອະນຸມັດໂຄງຮ່າງ ແລ້ວສັ່ງຂຽນສະເພາະພາກ I', d:'', p:'ໂຄງຮ່າງທີ່ສະເໜີມາດີຫຼາຍ ຂ້ອຍອະນຸມັດຕາມນີ້. ບາດນີ້ ຈົ່ງລົງມືຂຽນເນື້ອໃນລາຍລະອຽດ ສະເພາະ ພາກທີ I (ຄວາມເປັນມາ ແລະ ເຫດຜົນຄວາມຈຳເປັນ) ພຽງພາກດຽວກ່ອນ. ຂຽນໃຫ້ເລິກເຊິ່ງ ອ້າງອີງຂໍ້ມູນທີ່ຂ້ອຍໃຫ້ໄປ ຄວາມຍາວສະເພາະພາກນີ້ບໍ່ໃຫ້ຫຼຸດ 2 ໜ້າເຈ້ຍ (ແບ່ງສົ່ງໄດ້ ຄັ້ງລະບໍ່ເກີນ 1,5 ໜ້າ). ພາກອື່ນໆຍັງບໍ່ຕ້ອງຂຽນ.'},
+    {t:'ຮອບ 3 — ສັ່ງພາກຕໍ່ໄປ ໂດຍຮັກສາຄວາມຕໍ່ເນື່ອງ', d:'ເຮັດແບບນີ້ໄປເລື້ອຍໆ ຈົນຄົບທຸກພາກ — ຈະໄດ້ເອກະສານ 10 ໜ້າທີ່ເລິກເຊິ່ງ ບໍ່ຖືກຕັດຈົບກາງທາງ:', p:'ເນື້ອໃນພາກທີ I ເຮັດໄດ້ດີຫຼາຍ. ຕອນນີ້ ໃຫ້ສືບຕໍ່ຂຽນ ພາກທີ II (ຈຸດປະສົງ ແລະ ເປົ້າໝາຍຂອງໂຄງການ) ຕໍ່ເລີຍ ໂດຍຮັກສາລີລາການຂຽນໃຫ້ຕໍ່ເນື່ອງກັບພາກທີ I. ຂຽນສະເພາະພາກທີ II ກ່ອນ.'}
+  ]},
+  {icon:'🔧', title:'ຄຳສັ່ງປັບປຸງແກ້ໄຂ (Refinement Prompts)', items:[
+    {t:'ແກ້ສະເພາະຈຸດ — ຢ່າສັ່ງຂຽນໃໝ່ທັງໝົດ', d:'ຊີ້ຈຸດໃຫ້ຊັດ AI ຈະແກ້ໄວ ແລະ ບໍ່ເສຍ Token:', p:'ເນື້ອໃນລວມດີແລ້ວ ແຕ່ຂ້ອຍຢາກໃຫ້ປັບວັກທີ 2 ໃຫ້ສັ້ນລົງກວ່ານີ້ເຄິ່ງໜຶ່ງ ແລະ ໃຊ້ພາສາທີ່ເດັດຂາດຂຶ້ນ.'},
+    {t:'ຕັດ / ເພີ່ມຫົວຂໍ້', d:'', p:'ຂໍ້ 3 ຍັງບໍ່ຖືກຕ້ອງຕາມສະພາບຕົວຈິງ ຂໍໃຫ້ຕັດຂໍ້ 3 ອອກ ແລ້ວເພີ່ມຫົວຂໍ້ "ການຄຸ້ມຄອງລາຍຈ່າຍ" ເຂົ້າໄປແທນ. ສ່ວນອື່ນຮັກສາໄວ້ຄືເດີມ.'},
+    {t:'ປ່ຽນເປັນຕາຕະລາງ', d:'', p:'ຊ່ວຍປ່ຽນຮູບແບບເນື້ອຫາຕັ້ງແຕ່ຂໍ້ 1 ຫາ 5 ນີ້ ໃຫ້ກາຍເປັນຕາຕະລາງ ເພື່ອໃຫ້ຜູ້ບໍລິຫານອ່ານງ່າຍຂຶ້ນ.'},
+    {t:'ເປີດໂໝດ Canvas ເພື່ອແກ້ໄຂຮ່ວມກັນ', d:'', p:'ຂ້ອຍຕ້ອງການໃຫ້ເຈົ້າສະແດງຂໍ້ມູນໃນໂໝດເຄື່ອງມື Canvas'}
+  ]},
+  {icon:'📑', title:'ຖອດແບບເອກະສານຕົ້ນສະບັບ (Clone)', items:[
+    {t:'ຖອດແບບ 100% ແກ້ສະເພາະຈຸດ', d:'ອັບໂຫຼດໄຟລ໌ຕົ້ນສະບັບພ້ອມຄຳສັ່ງ:', p:'ຂ້າພະເຈົ້າໄດ້ອັບໂຫຼດເອກະສານຕົ້ນສະບັບມາພ້ອມນີ້. ຂໍໃຫ້ຖອດແບບເອກະສານນີ້ 100% ທຸກຕົວອັກສອນ ໂດຍປ່ຽນສະເພາະ: ວັນທີເປັນ [...], ຊື່ຜູ້ລົງລາຍເຊັນເປັນ [...] ສ່ວນອື່ນຫ້າມດັດແປງເດັດຂາດ ແລະ ສົ່ງລວດດຽວຈົນຈົບ ບໍ່ຕ້ອງຖາມວ່າ "ຕໍ່ບໍ?"'},
+    {t:'ຮ່າງສະບັບໃໝ່ ດ້ວຍຮູບແບບເດີມ', d:'', p:'ຂ້າພະເຈົ້າໄດ້ອັບໂຫຼດເອກະສານຕົວຢ່າງເກົ່າທີ່ສົມບູນແບບມາໃຫ້ສຶກສາ. ຈົ່ງວິເຄາະໂຄງສ້າງ, ຮູບແບບ ແລະ ສຳນວນຂອງມັນ ແລ້ວຮ່າງ [ປະເພດເອກະສານ] ສະບັບໃໝ່ ເລື່ອງ [...] ໂດຍໃຊ້ຮູບແບບ ແລະ ສຳນວນຄືກັບຕົວຢ່າງເດີມຮ້ອຍສ່ວນຮ້ອຍ ປ່ຽນສະເພາະເນື້ອໃນຕາມຂໍ້ມູນນີ້: [...]'}
+  ]}
+];
+function renderExamples(){
+  const box = document.getElementById('exList');
+  box.innerHTML = EX_DB.map(cat=>{
+    const items = cat.items.map(it=>{
+      const pre = it.p ? `<div class="ex-pre"><button type="button" class="ex-copy" data-t="${esc(it.p)}">📋 ກັອບປີ້</button><pre>${esc(it.p)}</pre></div>` : '';
+      return `<div class="ex-item"><div class="ex-t">${it.t}</div>${it.d?`<div class="ex-d">${it.d}</div>`:''}${pre}</div>`;
+    }).join('');
+    return `<details class="ex"><summary>${cat.icon} ${cat.title}</summary><div class="ex-body">${items}</div></details>`;
+  }).join('') + '<div class="ex-note">💡 ທຸກຕົວຢ່າງ ສາມາດປັບໃຊ້ຮ່ວມກັບໂໝດອື່ນຂອງເຄື່ອງມືນີ້ໄດ້ — ຫຼື ໃຊ້ໂໝດສຳພາດ 🎤 ໃຫ້ລະບົບປະກອບຄຳສັ່ງໃຫ້ອັດຕະໂນມັດ</div>';
+}
+renderExamples();
+
+
+/* ═══════════════ ໂໝດແນະນຳການໃຊ້ງານ (ຄູ່ມືລະອຽດ) ═══════════════ */
+const GUIDE_DB = [
+{icon:'🚪', title:'1. ການເປີດໃຊ້ ແລະ ເຂົ້າສູ່ລະບົບ', body:`
+<p><b>ການເປີດໃຊ້:</b> ເຄື່ອງມືນີ້ເປັນໄຟລ໌ດຽວ ບໍ່ຕ້ອງຕິດຕັ້ງຫຍັງ — ພຽງແຕ່ບັນທຶກໄຟລ໌ໃສ່ຄອມ ຫຼື ມືຖື ແລ້ວ<b>ດັບເບິ້ນຄລິກ</b> (ຫຼື ແຕະແລ້ວເລືອກເປີດດ້ວຍ Browser ເຊັ່ນ Chrome/Edge) ມັນຈະເປີດຂຶ້ນມາພ້ອມໃຊ້ທັນທີ ແລະ <b>ໃຊ້ໄດ້ເຖິງແມ່ນບໍ່ມີອິນເຕີເນັດ</b>.</p>
+<p><b>ລະຫັດເຂົ້າໃຊ້:</b> ໜ້າທຳອິດຈະຖາມລະຫັດ — ປ້ອນລະຫັດທີ່ໄດ້ຮັບຈາກຜູ້ພັດທະນາ ແລ້ວກົດ "ເຂົ້າສູ່ເຄື່ອງມື". ຖ້າຢ້ານພິມຜິດ ໃຫ້ກົດປຸ່ມຮູບຕາ 👁 ເພື່ອເບິ່ງລະຫັດທີ່ພິມ.</p>
+<p><b>ຂໍ້ຄວນຮູ້ສຳຄັນ:</b> ຂໍ້ມູນທຸກຢ່າງທີ່ທ່ານພິມ ຈະປະມວນຜົນ ແລະ ບັນທຶກຢູ່ໃນເຄື່ອງຂອງທ່ານເທົ່ານັ້ນ ບໍ່ໄດ້ຖືກສົ່ງໄປໃສທັງນັ້ນ — ປອດໄພ 100%. ແຕ່ຖ້າປ່ຽນໄປໃຊ້ຄອມເຄື່ອງອື່ນ ຫຼື Browser ຕົວອື່ນ ຂໍ້ມູນທີ່ຈື່ໄວ້ (ຄັງສ່ວນຕົວ) ຈະບໍ່ຕິດຕາມໄປນຳ.</p>`},
+{icon:'🧩', title:'2. ຫຼັກການພື້ນຖານ: ຄຳສັ່ງທີ່ດີມີ 3 ອົງປະກອບ + ເອກະສານ 2 ປະເພດ', body:`
+<p>ເຄື່ອງມືນີ້ຈະປະກອບຄຳສັ່ງໃຫ້ທ່ານຕາມສູດມາດຕະຖານຂອງໂມເດວ "ບຸນບາຣະມີ AI" ຄື:</p>
+<p>① <b>ສະຖານະການ (Context)</b> — ເລົ່າຄວາມເປັນມາ ເຫດຜົນ ໃຫ້ລະອຽດທີ່ສຸດ<br>
+② <b>ຂໍ້ມູນອ້າງອີງ (Data)</b> — ແຈ້ງວ່າມີໄຟລ໌ອ້າງອີງບໍ ອັບໂຫຼດແບບໃດ<br>
+③ <b>ຄຳສັ່ງຫຼັກ (Command)</b> — ບອກຜົນຮັບທີ່ຕ້ອງການ: ປະເພດ, ໂທນສຽງ, ຄວາມຍາວ, ຂໍ້ເນັ້ນໜັກ, ຂໍ້ຫ້າມ</p>
+<p><b>ເອກະສານແບ່ງເປັນ 2 ປະເພດ</b> ແລະ ລະບົບຈະຈຳແນກໃຫ້ອັດຕະໂນມັດເມື່ອທ່ານເລືອກປະເພດເອກະສານ:</p>
+<p>✅ <b>ປະເພດ A</b> — ເນື້ອໃນງ່າຍດາຍ ບໍ່ເກີນ 1,5 ໜ້າ A4 (ໜັງສືສະເໜີ, ໜັງສືເຊີນ, ແຈ້ງການ...) → ຄຳສັ່ງຈະສັ່ງໃຫ້ AI ສົ່ງເນື້ອໃນຄົບບາດດຽວ<br>
+📚 <b>ປະເພດ B</b> — ຊັບຊ້ອນ ຍາວກວ່າ 1,5 ໜ້າ (ບົດລາຍງານ, ບົດສະຫຼຸບ, ໂຄງການ...) → ຄຳສັ່ງຈະສັ່ງໃຫ້ AI ສ້າງ<b>ໂຄງຮ່າງກ່ອນ</b> ແລ້ວຂຽນເທື່ອລະພາກ ຄັ້ງລະບໍ່ເກີນ 1,5 ໜ້າ — ເພາະ AI ມີຂໍ້ຈຳກັດການສະແດງຜົນ ຖ້າສັ່ງບາດດຽວ ເນື້ອໃນຈະຖືກຕັດທອນ</p>`},
+{icon:'🎤', title:'3. ວິທີໃຊ້ ໂໝດສຳພາດ (ແນະນຳສຳລັບທຸກຄົນ)', body:`
+<p>ໂໝດນີ້ເໝາະທີ່ສຸດສຳລັບຜູ້ເລີ່ມຕົ້ນ ເພາະລະບົບຈະ "ສຳພາດ" ທ່ານເທື່ອລະຂໍ້ ຄືມີເລຂາສ່ວນຕົວມາຖາມເກັບຂໍ້ມູນ:</p>
+<p><b>ຂັ້ນຕອນ:</b><br>
+1. ເລືອກຂະແໜງ: ພາກລັດ / ທຸລະກິດ / ບຸກຄົນ — ລາຍການປະເພດເອກະສານຈະປ່ຽນຕາມ<br>
+2. ຂໍ້ ① ເລືອກປະເພດເອກະສານ — <b>ຄຳແນະນຳສີທອງຈະປ່ຽນຕາມປະເພດທີ່ເລືອກ</b> ບອກວ່າຄວນຕອບຫຍັງແດ່ — ແລ້ວພິມຈຸດປະສົງ<br>
+3. ຂໍ້ ②-③ ໃສ່ຜູ້ອອກ, ຜູ້ເຊັນ, ຜູ້ຮັບ (ກົດ ＋ ຈື່ໄວ້ ເພື່ອບັນທຶກໃຊ້ຄືນຄັ້ງໜ້າ) — ຖ້າຜູ້ຮັບຫຼາຍພາກສ່ວນ ເລືອກຈັດລວງຕັ້ງ ຫຼື ລວງນອນ<br>
+4. ຂໍ້ ④ ວາງບ່ອນອີງ ຫຼື ກົດ ⤵ ໃສ່ ຈາກຄັງບ່ອນອີງປະຈຳ — ຕິກ 📚 ໄວ້ ໃຫ້ໂມເດວກວດກັບດັດສະນີນິຕິກຳ Lao_Master_Index.txt<br>
+5. ຂໍ້ ⑤ ພິມເນື້ອໃນລະອຽດ (ວັນທີ, ຕົວເລກ, ເຫດຜົນ...) — ຍິ່ງລະອຽດ ຜົນຍິ່ງດີ<br>
+6. ຂໍ້ ⑥ ບອກວ່າມີໄຟລ໌ຄັດຕິດບໍ (ບໍ່ຕ້ອງພິມຊື່ໄຟລ໌ — ອັບໂຫຼດຕົວຈິງພ້ອມຄຳສັ່ງ ໂມເດວອ່ານເອງ)<br>
+7. ເລືອກຄວາມຍາວ, ໂທນສຽງ, ຂໍ້ເນັ້ນໜັກ/ຂໍ້ຫ້າມ ແລ້ວກົດ ⚡ ສ້າງຂໍ້ຄວາມຄຳສັ່ງ</p>`},
+{icon:'📄', title:'4. ວິທີໃຊ້ ໂໝດຮ່າງສະບັບດຽວ', body:`
+<p>ສຳລັບຜູ້ທີ່ຢາກ<b>ເລົ່າສະຖານະການເອງແບບອິດສະລະ</b> ໂດຍບໍ່ຕ້ອງຕອບເປັນຂໍ້ໆ:</p>
+<p>1. <b>ຂັ້ນ 1:</b> ເລືອກປະເພດເອກະສານ — ຖ້າບໍ່ມີຊື່ທີ່ຕ້ອງການ ໃຫ້ເລືອກ "ອື່ນໆ" ແລ້ວພິມຊື່ເອງ ພ້ອມກົດ <b>💾 ບັນທຶກເຂົ້າຄັງ</b> ເພື່ອໃຫ້ຊື່ນີ້ປາກົດຖາວອນໃນລາຍການ ⭐ ປະເພດຂອງຂ້ອຍ · ເລືອກວ່າຂຽນໃນນາມການຈັດຕັ້ງ ຫຼື ສ່ວນຕົວ<br>
+2. <b>ຂັ້ນ 2:</b> ເລົ່າຄວາມເປັນມາໃສ່ຊ່ອງໃຫຍ່ + ໃສ່ຜູ້ອອກ/ຜູ້ເຊັນ/ຜູ້ຮັບ + ວາງບ່ອນອີງ (ຊ່ອງດຶງຂະຫຍາຍໄດ້ ທີ່ມຸມລຸ່ມຂວາ)<br>
+3. <b>ຂັ້ນ 3:</b> ເລືອກຮູບແບບໄຟລ໌ອ້າງອີງ: ບໍ່ມີ / ອັບໂຫຼດພ້ອມຄຳສັ່ງ (≤4 ໄຟລ໌) / NotebookLM (ໄຟລ໌ໃຫຍ່ຫຼາຍໄຟລ໌)<br>
+4. <b>ຂັ້ນ 4:</b> ເລືອກໂທນສຽງ (ຕິກໄດ້ຫຼາຍປຸ່ມ ຫຼື ພິມເພີ່ມເອງ), ຄວາມຍາວ, ຕາຕະລາງ, ຂໍ້ເນັ້ນໜັກ, ຂໍ້ຫ້າມ ແລ້ວກົດ ⚡</p>`},
+{icon:'📚', title:'5. ວິທີໃຊ້ ໂໝດຮ່າງຫຼາຍສະບັບ', body:`
+<p>ໃຊ້ເມື່ອວຽກດຽວ ຕ້ອງຮ່າງເອກະສານ <b>2 ສະບັບຂຶ້ນໄປ</b> ເຊັ່ນ: ໜັງສືສະເໜີ + ໜັງສືເຊີນ + ວາລະປະຊຸມ:</p>
+<p>1. ໃສ່ <b>ສະຖານະການລວມ</b> ທີ່ທຸກສະບັບໃຊ້ຮ່ວມກັນ (ເລົ່າຄັ້ງດຽວ — ຫຼື ຈະປະຫວ່າງ ແລ້ວໄປໃສ່ສະເພາະແຕ່ລະສະບັບກໍໄດ້)<br>
+2. ແຕ່ລະສະບັບມີກ່ອງຂອງໃຜຂອງລາວ: ປະເພດ, <b>ສະຖານະການສະເພາະ</b>, ຂຽນໃນນາມ, ຜູ້ອອກ, ຜູ້ເຊັນ, ຜູ້ຮັບ, ໂທນສຽງ, ຄວາມຍາວ, ໝາຍເຫດ — ຮອງຮັບກໍລະນີ ສະບັບ 1 ຂຽນນາມສ່ວນຕົວ ສະບັບ 2 ຂຽນນາມການຈັດຕັ້ງ ໂດຍຂໍ້ມູນບໍ່ປົນເປກັນ<br>
+3. ກົດ <b>＋ ເພີ່ມເອກະສານອີກສະບັບ</b> ໄດ້ບໍ່ຈຳກັດ · ກົດ ✕ ລຶບ ເພື່ອເອົາອອກ<br>
+4. ຄຳສັ່ງທີ່ໄດ້ ຈະສັ່ງໃຫ້ AI <b>ຮ່າງເທື່ອລະສະບັບ</b> — ສະບັບທີ 1 ກ່ອນ, ທ່ານກວດເຫັນດີແລ້ວ ຈຶ່ງໃຊ້ຄຳສັ່ງສຳເລັດຮູບ (ຢູ່ "ຂັ້ນຕອນຕໍ່ໄປ" ໃຕ້ຜົນລັບ) ສັ່ງສະບັບຕໍ່ໄປ</p>`},
+{icon:'🔗', title:'6. ວິທີໃຊ້ ໂໝດຄຳສັ່ງຕໍ່ເນື່ອງ', body:`
+<p>ໃຊ້ເມື່ອທ່ານໄດ້ຮ່າງເອກະສານສະບັບໜຶ່ງສຳເລັດແລ້ວໃນ Chat ໃດໜຶ່ງ ແລ້ວຢາກສັ່ງຮ່າງ<b>ສະບັບເພີ່ມ</b> ໂດຍໃຊ້ຂໍ້ມູນເດີມ:</p>
+<p>1. ລະບຸວ່າ ເອກະສານໃດຮ່າງສຳເລັດແລ້ວ (ເພື່ອໃຫ້ AI ຮູ້ຈຸດສືບຕໍ່)<br>
+2. ເພີ່ມລາຍການສະບັບໃໝ່ທີ່ຕ້ອງການ<br>
+3. ໃສ່ສະເພາະ<b>ຂໍ້ມູນໃໝ່ ຫຼື ສິ່ງທີ່ປ່ຽນແປງ</b> — ບໍ່ຕ້ອງເລົ່າເລື່ອງເດີມຄືນ (ປະຢັດ Token ຫຼາຍ)<br>
+4. <b>ສຳຄັນທີ່ສຸດ:</b> ຄຳສັ່ງທີ່ໄດ້ ຕ້ອງວາງໃສ່ <b>Chat ເກົ່າອັນເດີມ</b> — ຢ່າເປີດ Chat ໃໝ່ ເພາະ AI ຈະບໍ່ເຫັນຂໍ້ມູນເກົ່າ</p>`},
+{icon:'📑', title:'7. ວິທີໃຊ້ ໂໝດຖອດແບບ / ກວດແກ້ / ຫຍໍ້-ຂະຫຍາຍ', body:`
+<p>ໃຊ້ເມື່ອທ່ານ<b>ມີໄຟລ໌ເອກະສານຕົ້ນສະບັບຢູ່ແລ້ວ</b> (Word/PDF) ເລືອກໄດ້ 4 ແບບ:</p>
+<p>1️⃣ <b>ຖອດຕົ້ນແບບ 100%</b> — ກ່າຍທຸກຕົວອັກສອນ ເໝາະກັບເອກະສານປະຈຳປີ ທີ່ແກ້ພຽງວັນທີ/ເລກທີ<br>
+2️⃣ <b>ດຶງໂຄງສ້າງ</b> — ເອົາແຕ່ໂຄງ Header/ຫົວຂໍ້/ລາຍເຊັນ ເນື້ອໃນປ່ຽນເປັນ [...ໃສ່ເນື້ອໃນ...] ໃຫ້ຕື່ມໃໝ່<br>
+3️⃣ <b>ວິເຄາະ &amp; ປັບໃຊ້</b> — ຮ່າງສະບັບໃໝ່ ຫຼື ກວດແກ້ ດ້ວຍຮູບແບບ ແລະ ສຳນວນຄືຕົ້ນສະບັບ<br>
+4️⃣ <b>ຫຍໍ້ / ຂະຫຍາຍ</b> — ໃສ່ຈຳນວນໜ້າຕົ້ນສະບັບ + ຈຳນວນໜ້າເປົ້າໝາຍ (ເຊັ່ນ 8 → 5 ໜ້າ) — ລະບົບມີກົນໄກພິເສດ: ບັງຄັບໃຫ້ AI ສ້າງໂຄງຮ່າງ + ແບ່ງ "ງົບຄວາມຍາວ" ແຕ່ລະພາກກ່ອນ ແລ້ວຂຽນເທື່ອລະພາກຕາມງົບ ເພື່ອປ້ອງກັນບັນຫາ AI ຫຍໍ້ 50 ໜ້າ ເຫຼືອ 2 ໜ້າ</p>
+<p><b>ຢ່າລືມ:</b> ຕອນເອົາຄຳສັ່ງໄປວາງໃສ່ໂມເດວ ຕ້ອງ<b>ອັບໂຫຼດໄຟລ໌ຕົ້ນສະບັບພ້ອມກັນ</b>ໃນຄັ້ງດຽວ — ບໍ່ຕ້ອງພິມຊື່ໄຟລ໌ ໂມເດວອ່ານເອງ</p>`},
+{icon:'🗂', title:'8. ຄັງຂໍ້ມູນສ່ວນຕົວ — ລະບົບຈື່ຈຳຂອງທ່ານ', body:`
+<p>ແຜງ <b>🗂 ຄັງຂໍ້ມູນສ່ວນຕົວຂອງຂ້ອຍ</b> (ຢູ່ເທິງສຸດ ໃຕ້ຫຼັກການ 4 ຂັ້ນຕອນ) ຄືບ່ອນຈັດການທຸກຢ່າງທີ່ລະບົບຈື່ໄວ້ໃຫ້ທ່ານ:</p>
+<p>⭐ <b>ປະເພດເອກະສານຂອງຂ້ອຍ</b> — ເພີ່ມຊື່ປະເພດໃໝ່ + ກຳນົດ A/B ໄດ້ 2 ທາງ: (1) ພິມໃນແຜງນີ້ໂດຍກົງ ຫຼື (2) ເລືອກ "ອື່ນໆ" ໃນໂໝດໃດກໍໄດ້ ພິມຊື່ ແລ້ວກົດ 💾 ບັນທຶກເຂົ້າຄັງ — ຊື່ຈະປາກົດໃນລາຍການເລືອກທຸກໂໝດຕະຫຼອດໄປ<br>
+👤 <b>ຜູ້ອອກ / ຜູ້ເຊັນ / ຜູ້ຮັບ</b> — ກົດປຸ່ມ <b>＋ ຈື່ໄວ້</b> ຂ້າງຊ່ອງຂໍ້ມູນ ເພື່ອບັນທຶກ · ຄັ້ງໜ້າພິມໂຕທຳອິດ ລາຍການຈະເດັ້ງຂຶ້ນມາໃຫ້ເລືອກ<br>
+📌 <b>ຄັງບ່ອນອີງປະຈຳ</b> — ບັນທຶກນິຕິກຳທີ່ອ້າງອີງເລື້ອຍໆ (ເຊັ່ນ ນິຕິກຳກຳນົດພາລະບົດບາດຂອງອົງກອນທ່ານ) ແລ້ວກົດ ⤵ ໃສ່ ເພື່ອດຶງເຂົ້າຊ່ອງບ່ອນອີງໄດ້ທຸກເວລາ<br>
+✕ ທຸກລາຍການລຶບໄດ້ ໂດຍກົດປຸ່ມ ✕ ໃນແຜງນີ້</p>
+<p><b>ໝາຍເຫດ:</b> ຂໍ້ມູນຈື່ໄວ້ໃນ Browser ຂອງເຄື່ອງນີ້ເທົ່ານັ້ນ — ປ່ຽນຄອມ/Browser ຕ້ອງບັນທຶກໃໝ່</p>`},
+{icon:'📤', title:'9. ຜົນລັບ: ແກ້ໄຂ, ກັອບປີ້, ບັນທຶກໄຟລ໌ ແລະ ລ້າງ', body:`
+<p>ຫຼັງກົດ ⚡ ສ້າງຂໍ້ຄວາມຄຳສັ່ງ ຈະໄດ້ "ໃບຄຳສັ່ງສຳເລັດຮູບ" ທີ່ທ່ານສາມາດ:</p>
+<p>✍️ <b>ແກ້ໄຂໄດ້ໂດຍກົງ</b> — ຄລິກໃສ່ຂໍ້ຄວາມ ແລ້ວພິມເພີ່ມ/ລຶບ/ແປງ ໄດ້ເລີຍ · ລະບົບບັນທຶກອັດຕະໂນມັດທຸກຄັ້ງທີ່ພິມ (ເບິ່ງສະຖານະ ✓ ບັນທຶກແລ້ວ)<br>
+📋 <b>ກັອບປີ້</b> — ກົດປຸ່ມດຽວ ແລ້ວໄປວາງໃສ່ຊ່ອງຄຳສັ່ງຂອງໂມເດວ<br>
+💾 <b>ບັນທຶກໄຟລ໌ .txt ຫຼື Word (.doc)</b> — ໄຟລ໌ຈະລົງໂຟນເດີ Downloads ພ້ອມຊື່ຕິດວັນທີ-ເວລາ · ຢາກເລືອກໂຟນເດີເອງທຸກຄັ້ງ: Browser Settings → Downloads → ເປີດ "Ask where to save each file"<br>
+🗑 <b>ລ້າງ ເລີ່ມວຽກໃໝ່</b> — ມີ 2 ປຸ່ມ (ມຸມຂວາເທິງ ແລະ ແຖວປຸ່ມລຸ່ມ) ກົດແລ້ວຄຳສັ່ງເກົ່າຈະຫາຍໄປ ພ້ອມເລີ່ມວຽກໃໝ່ໄດ້ທັນທີ ໂດຍບໍ່ຕ້ອງປິດເປີດໃໝ່ (ຄັງຂໍ້ມູນສ່ວນຕົວບໍ່ຖືກລຶບ)<br>
+🧭 <b>ຂັ້ນຕອນຕໍ່ໄປ</b> — ໃຕ້ຜົນລັບ ຈະມີຄຳແນະນຳ + ຄຳສັ່ງຕໍ່ເນື່ອງສຳເລັດຮູບ (ເຫັນດີໂຄງຮ່າງ, ຂຽນພາກຕໍ່ໄປ, ສັ່ງແກ້ສະເພາະຈຸດ...) ປ່ຽນຕາມໂໝດທີ່ໃຊ້</p>
+<p><b>ຂໍ້ສັງເກດ:</b> ຖ້າປິດແລ້ວເປີດຄືນ ລະບົບຈະສະແດງ "📂 ສະບັບຫຼ້າສຸດທີ່ບັນທຶກໄວ້" ເພື່ອກັນວຽກເສຍ — ຖ້າບໍ່ຕ້ອງການ ກໍກົດ 🗑 ລ້າງ ໄດ້ເລີຍ</p>`},
+{icon:'⚠️', title:'10. ເຄັດລັບ ແລະ ຂໍ້ຄວນລະວັງສຳຄັນ', body:`
+<p>✅ <b>1 ປ່ອງຢ້ຽມສົນທະນາ = 1 ຫົວຂໍ້ວຽກ</b> — ວຽກໃໝ່ ເປີດ Chat ໃໝ່ສະເໝີ · ການແກ້ໄຂວຽກເດີມ ຫຼື ຄຳສັ່ງຕໍ່ເນື່ອງ ຢູ່ Chat ເດີມ<br>
+✅ ໄຟລ໌ອ້າງອີງ ຕ້ອງກ່ຽວຂ້ອງໂດຍກົງ ແລະ ອ່ານແຈ້ງດີ · ≤ 4 ໄຟລ໌ ອັບໂຫຼດໃສ່ຊ່ອງຄຳສັ່ງ · ຫຼາຍກວ່ານັ້ນ ຫຼື ໄຟລ໌ໃຫຍ່ ໃຊ້ NotebookLM<br>
+✅ ຕິກ 📚 Lao_Master_Index.txt ໄວ້ສະເໝີ — ໂມເດວຈະກວດບ່ອນອີງກັບດັດສະນີນິຕິກຳກ່ອນ ແລະ ບໍ່ແຕ່ງເລກທີເອງ<br>
+✅ ຜົນຄັ້ງທຳອິດບໍ່ຖືກໃຈ ຢ່າຟ້າວສັ່ງຂຽນໃໝ່ໝົດ — ໃຊ້ຄຳສັ່ງແກ້ສະເພາະຈຸດ (ເບິ່ງໃນ 💡 ຄັງຕົວຢ່າງ ໝວດ "ຄຳສັ່ງປັບປຸງແກ້ໄຂ")<br>
+⛔ <b>ຫ້າມເດັດຂາດ:</b> ອັບໂຫຼດເອກະສານຄວາມລັບຂອງຊາດ, ຄວາມລັບການຈັດຕັ້ງ, ຂໍ້ມູນສ່ວນບຸກຄົນອ່ອນໄຫວ (ລະຫັດຜ່ານ, ບັນຊີທະນາຄານ...) ເຂົ້າລະບົບ AI<br>
+⛔ ຢ່າເຊື່ອ AI 100% — <b>ທ່ານຄືຜູ້ກວດສອບຄວາມຖືກຕ້ອງ (Fact-checking) ຂັ້ນສຸດທ້າຍ ທຸກຄັ້ງ</b></p>`},
+{icon:'❓', title:'11. ຄຳຖາມທີ່ພົບເລື້ອຍ (FAQ)', body:`
+<p><b>ຖ: ຂໍ້ຄວາມຄຳສັ່ງເກົ່າຍັງຄ້າງຢູ່ ເຮັດແນວໃດ?</b><br>ຕ: ກົດປຸ່ມ 🗑 ລ້າງ (ມຸມຂວາເທິງຂອງໃບຄຳສັ່ງ ຫຼື ແຖວປຸ່ມລຸ່ມ) — ລ້າງແລ້ວເລີ່ມວຽກໃໝ່ໄດ້ທັນທີ.</p>
+<p><b>ຖ: ເປັນຫຍັງລາຍການທີ່ຈື່ໄວ້ ບໍ່ຕິດຕາມໄປເຄື່ອງອື່ນ?</b><br>ຕ: ຂໍ້ມູນບັນທຶກຢູ່ Browser ຂອງເຄື່ອງນັ້ນເທົ່ານັ້ນ ເພື່ອຄວາມປອດໄພ — ໃຊ້ເຄື່ອງໃໝ່ ຕ້ອງບັນທຶກໃໝ່.</p>
+<p><b>ຖ: ໄຟລ໌ .doc ເປີດແລ້ວ Word ຖາມຢືນຢັນ?</b><br>ຕ: ກົດ Yes/Open ໄດ້ເລີຍ ເປັນເລື່ອງປົກກະຕິຂອງໄຟລ໌ .doc ທີ່ສ້າງຈາກເວັບ — ເນື້ອໃນຄົບຖ້ວນປອດໄພ.</p>
+<p><b>ຖ: ສັ່ງໃຫ້ AI ຫຍໍ້ 50 ໜ້າ ເຫຼືອ 5 ໜ້າ ແຕ່ໄດ້ມາ 2 ໜ້າ?</b><br>ຕ: ໃຊ້ໂໝດ 📑 ຕົວເລືອກ 4️⃣ ຫຍໍ້/ຂະຫຍາຍ — ລະບົບຈະບັງຄັບໃຫ້ AI ແບ່ງງົບຄວາມຍາວແຕ່ລະພາກກ່ອນ ແລ້ວຂຽນເທື່ອລະພາກ · ຖ້າພາກໃດສັ້ນເກີນ ມີຄຳສັ່ງ "ຂຽນຄືນຕາມງົບ" ໃຫ້ກັອບໃຊ້.</p>
+<p><b>ຖ: AI ຮ່າງມາແລ້ວ ຢາກໄດ້ອີກສະບັບທີ່ກ່ຽວຂ້ອງກັນ?</b><br>ຕ: ໃຊ້ໂໝດ 🔗 ຄຳສັ່ງຕໍ່ເນື່ອງ ແລ້ວວາງໃສ່ Chat ເດີມ — ຢ່າເປີດ Chat ໃໝ່.</p>
+<p><b>ຖ: ລືມວິທີສັ່ງການ ຫຼື ຢາກເຫັນຕົວຢ່າງ?</b><br>ຕ: ເປີດໂໝດ 💡 ຄັງຕົວຢ່າງຄຳສັ່ງ — ມີທັງກໍລະນີສຶກສາ, ແມ່ພິມພ້ອມໃຊ້ ແລະ ຄຳສັ່ງແກ້ໄຂ ໃຫ້ກັອບໄປປັບໃຊ້.</p>
+<p><b>ຖ: ຕິດຂັດນອກເໜືອຈາກນີ້?</b><br>ຕ: ຕິດຕໍ່ຜູ້ພັດທະນາ — ທ່ານ ສຸລິສຸກ ທໍ · ໂທ/WhatsApp: 020 5411 8111</p>`}
+];
+function renderGuide(){
+  const box = document.getElementById('guideList');
+  box.innerHTML = GUIDE_DB.map(g=>
+    `<details class="ex"><summary>${g.icon} ${g.title}</summary><div class="ex-body">${g.body}</div></details>`
+  ).join('');
+}
+renderGuide();
+
+/* ═══════════════ ຜົນລັບ: ແກ້ໄຂໄດ້ + ບັນທຶກ + ດາວໂຫຼດ ═══════════════ */
+const promptOut = document.getElementById('promptOut');
+const saveStatus = document.getElementById('saveStatus');
+let lastMeta = {kind:'single', type:'A', n:1};
+function fitOut(){
+  promptOut.style.height = 'auto';
+  promptOut.style.height = (promptOut.scrollHeight + 6) + 'px';
+}
+function updateCount(){
+  document.getElementById('charCount').textContent = promptOut.value.length.toLocaleString() + ' ຕົວອັກສອນ';
+}
+let saveTimer = null;
+promptOut.addEventListener('input', ()=>{
+  fitOut(); updateCount();
+  saveStatus.textContent = 'ກຳລັງບັນທຶກ...';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    store.set('bbDraft', JSON.stringify({text: promptOut.value, ...lastMeta}));
+    saveStatus.textContent = '✓ ບັນທຶກອັດຕະໂນມັດແລ້ວ';
+  }, 400);
+});
+window.addEventListener('resize', fitOut);
+function showResult(text, meta){
+  lastMeta = meta;
+  promptOut.value = text;
+  store.set('bbDraft', JSON.stringify({text, ...meta}));
+  updateCount();
+  document.getElementById('sheetSub').textContent =
+    meta.kind==='followup' ? 'ວາງໃສ່ການສົນທະນາເດີມ ຂອງໂມເດວ “ບຸນບາຣະມີ AI”' : 'ສຳລັບສັ່ງການໂມເດວ “ບຸນບາຣະມີ AI”';
+  document.getElementById('nextSteps').innerHTML = nextStepsHTML({kind:meta.kind, type:meta.type, docs:Array.from({length:meta.n},()=>({type:meta.type}))});
+  document.getElementById('result').classList.add('show');
+  fitOut();
+  saveStatus.textContent = '✓ ບັນທຶກອັດຕະໂນມັດແລ້ວ';
+}
+
+/* ---------- ດາວໂຫຼດເປັນໄຟລ໌ ---------- */
+function stamp(){
+  const d = new Date();
+  const z = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`;
+}
+function download(filename, blob){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+document.getElementById('dlTxt').addEventListener('click', ()=>{
+  const blob = new Blob(['\uFEFF' + promptOut.value], {type:'text/plain;charset=utf-8'});
+  download('ຄຳສັ່ງ-ບຸນບາຣະມີ-' + stamp() + '.txt', blob);
+});
+document.getElementById('dlDoc').addEventListener('click', ()=>{
+  const body = esc(promptOut.value).replace(/\n/g,'<br>');
+  const html = '<html><head><meta charset="utf-8"><style>body{font-family:"Phetsarath OT","Noto Sans Lao","Saysettha OT",sans-serif;font-size:13pt;line-height:1.7;margin:2cm}</style></head><body><p>' + body + '</p></body></html>';
+  const blob = new Blob(['\uFEFF' + html], {type:'application/msword;charset=utf-8'});
+  download('ຄຳສັ່ງ-ບຸນບາຣະມີ-' + stamp() + '.doc', blob);
+});
+
+/* ---------- ປຸ່ມສ້າງ + ກວດຄວາມຄົບຖ້ວນ ---------- */
+function fail(msg, el){
+  document.getElementById('genErr').textContent = msg;
+  if(el){ el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'}); }
+  return false;
+}
+function validate(){
+  document.getElementById('genErr').textContent='';
+  if(MODE==='interview'){
+    if(!ivType.value) return fail('ກະລຸນາເລືອກປະເພດເອກະສານ (ຂໍ້ ①)', ivType);
+    if(!val('ivPurpose')) return fail('ກະລຸນາລະບຸຈຸດປະສົງ (ຂໍ້ ①)', document.getElementById('ivPurpose'));
+    if(!val('ivDetail')) return fail('ກະລຸນາປ້ອນເນື້ອໃນລະອຽດ (ຂໍ້ ⑤)', document.getElementById('ivDetail'));
+  }else if(MODE==='single'){
+    if(!docType.value) return fail('ກະລຸນາເລືອກປະເພດເອກະສານ (ຂັ້ນ 1)', docType);
+    if(!val('ctx')) return fail('ກະລຸນາຂຽນສະຖານະການ (ຂັ້ນ 2)', document.getElementById('ctx'));
+  }else if(MODE==='batch'){
+    const bad = docItems().find(it=>!it.querySelector('.d-type').value);
+    if(bad) return fail('ກະລຸນາເລືອກປະເພດເອກະສານ ໃຫ້ຄົບທຸກສະບັບ', bad.querySelector('.d-type'));
+    if(!val('sharedCtx')){
+      const noCtx = docItems().find(it=>!it.querySelector('.d-ctx').value.trim());
+      if(noCtx) return fail('ກະລຸນາເລົ່າສະຖານະການ — ໃສ່ “ສະຖານະການລວມ” ຫຼື ໃສ່ “ສະຖານະການສະເພາະ” ໃຫ້ຄົບທຸກສະບັບ', noCtx.querySelector('.d-ctx'));
+    }
+  }else if(MODE==='followup'){
+    if(!val('prevDocs')) return fail('ກະລຸນາລະບຸເອກະສານທີ່ຮ່າງສຳເລັດແລ້ວ (ຂັ້ນ 1)', document.getElementById('prevDocs'));
+    const bad = docItems().find(it=>!it.querySelector('.d-type').value);
+    if(bad) return fail('ກະລຸນາເລືອກປະເພດເອກະສານ ໃຫ້ຄົບທຸກສະບັບ', bad.querySelector('.d-type'));
+  }else if(MODE==='clone'){
+    if(checkedVal('cloneMode')==='4'){
+      if(!val('srcPages')) return fail('ກະລຸນາລະບຸຄວາມຍາວຕົ້ນສະບັບ (ຈຳນວນໜ້າ)', document.getElementById('srcPages'));
+      if(!val('tgtPages')) return fail('ກະລຸນາລະບຸຄວາມຍາວເປົ້າໝາຍ (ຈຳນວນໜ້າ)', document.getElementById('tgtPages'));
+    }
+  }
+  return true;
+}
+document.getElementById('genBtn').addEventListener('click', ()=>{
+  if(!validate()) return;
+  let r;
+  if(MODE==='interview') r = buildInterview();
+  else if(MODE==='single') r = buildSingle();
+  else if(MODE==='batch') r = buildBatch();
+  else if(MODE==='followup') r = buildFollowup();
+  else r = buildClone();
+  showResult(r.text, {kind:r.kind, type:r.type||'A', n:Math.max(r.docs.length,1)});
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+});
+
+/* ---------- ກັອບປີ້ ---------- */
+function copyText(txt, btn, label){
+  const done = ()=>{ const old = btn.textContent; btn.textContent = label || '✓ ກັອບປີ້ແລ້ວ'; btn.classList.add('done');
+    setTimeout(()=>{ btn.textContent = old; btn.classList.remove('done'); }, 2200); };
+  function fallback(){
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  }else fallback();
+}
+document.getElementById('copyBtn').addEventListener('click', e=>{
+  copyText(promptOut.value, e.currentTarget);
+});
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.mini-copy, .ex-copy');
+  if(b) copyText(b.dataset.t, b, '✓');
+});
+
+/* ---------- ລ້າງຂໍ້ຄວາມຄຳສັ່ງເກົ່າ ເລີ່ມວຽກໃໝ່ ---------- */
+function clearDraft(){
+  if(!confirm('ລ້າງຂໍ້ຄວາມຄຳສັ່ງເກົ່າ ແລະ ເລີ່ມວຽກໃໝ່ ແທ້ບໍ? (ຄັງຂໍ້ມູນສ່ວນຕົວ ຈະບໍ່ຖືກລຶບ)')) return;
+  promptOut.value = '';
+  store.del('bbDraft');
+  document.getElementById('result').classList.remove('show');
+  saveStatus.textContent = '';
+  document.getElementById('modeCard').scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('clearBtn').addEventListener('click', clearDraft);
+document.getElementById('clearTop').addEventListener('click', clearDraft);
+
+/* ---------- ກູ້ຄືນສະບັບຫຼ້າສຸດ ---------- */
+(function(){
+  try{
+    const d = JSON.parse(store.get('bbDraft')||'null');
+    if(d && d.text){
+      showResult(d.text, {kind:d.kind||'single', type:d.type||'A', n:d.n||1});
+      document.getElementById('sheetSub').textContent = '📂 ສະບັບຫຼ້າສຸດທີ່ບັນທຶກໄວ້ — ແກ້ໄຂຕໍ່ ຫຼື ກົດ “ສ້າງຂໍ້ຄວາມຄຳສັ່ງ” ເພື່ອສ້າງໃໝ່';
+    }
+  }catch(e){}
+})();
+
+/* ---------- ເລີ່ມຕົ້ນ ---------- */
+refreshDatalists();
+renderLibs();
+renderManage();
+refreshDocSelects();
+ivFillTypes();
+applyMode();
+
+</script>
+</body>
+</html>
